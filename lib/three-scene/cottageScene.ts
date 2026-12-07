@@ -4,6 +4,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import type { SceneFactory } from "./ThreeCanvas";
 import { createColorQuantizePass } from "./colorQuantizePass";
+import { createJohn, sitJohn } from "./john";
 import { createNightSky } from "./nightSky";
 
 // Camera exported from Blender and converted from its Z up axes to Three's Y up axes
@@ -24,6 +25,14 @@ const MOON_SKY_DIRECTION = new THREE.Vector3(-4.77, 4.6, -0.8).sub(CAMERA_POSITI
 const MOONLIGHT_DIRECTION = new THREE.Vector3(-1, 0.75, -0.25).normalize();
 const NIGHT_SKY_BRIGHTNESS = 0.506;
 
+// Mountain picture standing far outside the window facing the camera
+const MOUNTAIN_DISTANCE = 60;
+const MOUNTAIN_WIDTH = 40;
+// Fraction of the image width to slide it sideways where negative moves it left so more of its right side fills the window
+const MOUNTAIN_HORIZONTAL_SHIFT = -0.2;
+// Fraction of the image height to slide it up or down from the window center
+const MOUNTAIN_VERTICAL_SHIFT = -0.05;
+
 const AMBIENT_INTENSITY = 0.3;
 const MOON_COLOR = new THREE.Color(0.4, 0.5, 0.8);
 const MOON_INTENSITY = 1.5;
@@ -39,13 +48,80 @@ const SHADE_GLOW_INTENSITY = 0.35;
 // Dims the shade texture so its grey does not wash out the warm glow
 const SHADE_BASE_DIMMING = 0.5;
 
+// Bedside lamp on the cabinet beside the head of the bed just outside the frame
+const BEDSIDE_LIGHT_POSITION = new THREE.Vector3(-2.4, 2.3, 4.3);
+const BEDSIDE_LIGHT_COLOR = new THREE.Color(1, 0.55, 0.25);
+const BEDSIDE_LIGHT_INTENSITY = 6;
+
+// John sits on the flat part of the mattress between the footboard and the pillow
+const JOHN_SEAT = new THREE.Vector3(-3.75, 0.63, 2.1);
+// Child sized at about 1.1 tall when standing
+const JOHN_SCALE = 0.2;
+
 const FLOOR_COLOR = new THREE.Color(0x5a3a24);
 const WALL_COLOR = new THREE.Color(0x7a5a40);
 const CEILING_COLOR = new THREE.Color(0x6b4a30);
 // Upward faces below this height count as floor and higher ones like the roof top get the wall color
 const FLOOR_MAX_HEIGHT = 1;
 
+interface SurfacePreset {
+  roughness: number;
+  metalness: number;
+  clearcoat?: number;
+  clearcoatRoughness?: number;
+}
+
+const FABRIC: SurfacePreset = { roughness: 0.95, metalness: 0 };
+const WOOD: SurfacePreset = { roughness: 0.6, metalness: 0 };
+const CERAMIC: SurfacePreset = { roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1 };
+const METAL: SurfacePreset = { roughness: 0.35, metalness: 1 };
+const PAPER: SurfacePreset = { roughness: 0.85, metalness: 0 };
+const MATTE_PLASTIC: SurfacePreset = { roughness: 0.75, metalness: 0 };
+
+// Matched against the start of each interior object name since the loader strips the dots from names like mug.001
+const SURFACES_BY_NAME_PREFIX: [string, SurfacePreset][] = [
+  ["armchair_", FABRIC],
+  ["couch_", FABRIC],
+  ["bed_", FABRIC],
+  ["rug_", FABRIC],
+  ["picnic_blanket", FABRIC],
+  ["table_", WOOD],
+  ["chair_", WOOD],
+  ["cabinet_", WOOD],
+  ["shelf_", WOOD],
+  ["pictureframe_", WOOD],
+  ["serving_tray", WOOD],
+  ["teapot", CERAMIC],
+  ["mug", CERAMIC],
+  ["lamp_standing", MATTE_PLASTIC],
+  ["radio", METAL],
+  ["book_", PAPER],
+];
+
 const loader = new GLTFLoader();
+const textureLoader = new THREE.TextureLoader();
+
+function applySurface(material: THREE.Material, preset: SurfacePreset) {
+  if (!(material instanceof THREE.MeshStandardMaterial)) return;
+  material.roughness = preset.roughness;
+  material.metalness = preset.metalness;
+  // Only the glTF materials that use the specular extension load as physical materials with a clearcoat layer
+  if (material instanceof THREE.MeshPhysicalMaterial) {
+    material.clearcoat = preset.clearcoat ?? 0;
+    material.clearcoatRoughness = preset.clearcoatRoughness ?? 0;
+  }
+}
+
+// Replaces the exported default roughness and metalness with values that suit what each object is made of
+function applySurfaces(root: THREE.Object3D) {
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const preset = SURFACES_BY_NAME_PREFIX.find(([prefix]) => object.name.startsWith(prefix))?.[1];
+    if (!preset) return;
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of materials) applySurface(material, preset);
+  });
+}
 
 // Paints each house face a solid color picked from which way it faces in world space
 function paintHouse(root: THREE.Object3D) {
@@ -103,10 +179,28 @@ function makeShadeGlow(lamp: THREE.Mesh) {
 
   const material = lamp.material as THREE.MeshStandardMaterial;
   const glow = material.clone();
+  // The shade is cloth even though the rest of the lamp is plastic
+  applySurface(glow, FABRIC);
   glow.color.multiplyScalar(SHADE_BASE_DIMMING);
   glow.emissive.copy(SHADE_GLOW_COLOR);
   glow.emissiveIntensity = SHADE_GLOW_INTENSITY;
   lamp.material = [material, glow];
+}
+
+// Upright picture behind the window that turns to face the camera and keeps the image aspect
+function createMountain(texture: THREE.Texture, camera: THREE.Camera): THREE.Mesh {
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const image = texture.image as { width: number; height: number };
+  const height = MOUNTAIN_WIDTH * (image.height / image.width);
+  const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+  const mountain = new THREE.Mesh(new THREE.PlaneGeometry(MOUNTAIN_WIDTH, height), material);
+
+  const toWindow = WINDOW_CENTER.clone().sub(camera.position).normalize();
+  mountain.position.copy(camera.position).addScaledVector(toWindow, MOUNTAIN_DISTANCE);
+  mountain.lookAt(camera.position.x, mountain.position.y, camera.position.z);
+  mountain.translateX(MOUNTAIN_HORIZONTAL_SHIFT * MOUNTAIN_WIDTH);
+  mountain.translateY(MOUNTAIN_VERTICAL_SHIFT * height);
+  return mountain;
 }
 
 function disposeScene(scene: THREE.Scene) {
@@ -116,16 +210,20 @@ function disposeScene(scene: THREE.Scene) {
     object.geometry.dispose();
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     for (const material of materials) {
-      if (material instanceof THREE.MeshStandardMaterial) material.map?.dispose();
+      if (material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshBasicMaterial) {
+        material.map?.dispose();
+      }
       material.dispose();
     }
   });
 }
 
 export const createCottageScene: SceneFactory = async (canvas, signal) => {
-  const [house, interior] = await Promise.all([
+  const [house, interior, johnModel, mountainTexture] = await Promise.all([
     loader.loadAsync("/models/house.glb"),
     loader.loadAsync("/models/interior.glb"),
+    loader.loadAsync("/models/john.glb"),
+    textureLoader.loadAsync("/images/scene/mountain.png"),
   ]);
   if (signal.aborted) return null;
 
@@ -142,11 +240,24 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   sky.position.copy(camera.position);
   scene.add(sky);
 
+  const mountain = createMountain(mountainTexture, camera);
+  scene.add(mountain);
+
   paintHouse(house.scene);
   scene.add(house.scene);
   scene.add(interior.scene);
+  applySurfaces(interior.scene);
   const lamp = interior.scene.getObjectByName("lamp_standing");
   if (lamp instanceof THREE.Mesh) makeShadeGlow(lamp);
+
+  const john = createJohn(johnModel.scene);
+  sitJohn(john);
+  john.root.scale.setScalar(JOHN_SCALE);
+  john.root.position.copy(JOHN_SEAT);
+  // Turned toward the wooden chair so he looks across the room instead of into the camera
+  const chair = interior.scene.getObjectByName("chair_B_wood");
+  if (chair) john.root.lookAt(chair.position.x, JOHN_SEAT.y, chair.position.z);
+  scene.add(john.root);
 
   scene.traverse((object) => {
     object.castShadow = true;
@@ -156,8 +267,10 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   lamp?.traverse((object) => {
     object.castShadow = false;
   });
-  sky.castShadow = false;
-  sky.receiveShadow = false;
+  for (const backdrop of [sky, mountain]) {
+    backdrop.castShadow = false;
+    backdrop.receiveShadow = false;
+  }
 
   scene.add(new THREE.AmbientLight(0xffffff, AMBIENT_INTENSITY));
 
@@ -181,12 +294,20 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   if (lamp) lampLight.position.copy(lamp.position).add(LAMP_OFFSET);
   scene.add(lampLight);
 
-  const renderer = new THREE.WebGLRenderer({ canvas });
+  const bedsideLight = new THREE.PointLight(BEDSIDE_LIGHT_COLOR, BEDSIDE_LIGHT_INTENSITY, 0, 2);
+  bedsideLight.position.copy(BEDSIDE_LIGHT_POSITION);
+  bedsideLight.castShadow = true;
+  bedsideLight.shadow.mapSize.set(128, 128);
+  bedsideLight.shadow.normalBias = 0.02;
+  scene.add(bedsideLight);
+
+  // A background does not need the discrete GPU so stay on the integrated one to save battery
+  const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: "low-power" });
   canvas.style.imageRendering = "pixelated";
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  // Nothing moves so the shadow maps are drawn once
+  // Only John's bob moves and it stays within about a shadow map texel so the shadow maps are drawn once
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
@@ -208,7 +329,12 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   };
   resize();
 
-  const render = (dt: number) => composer.render(dt);
+  let elapsed = 0;
+  const render = (dt: number) => {
+    elapsed += dt;
+    john.bob(elapsed);
+    composer.render(dt);
+  };
 
   await renderer.compileAsync(scene, camera);
   render(0);
