@@ -5,7 +5,9 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import type { SceneFactory } from "./ThreeCanvas";
 import { createColorQuantizePass } from "./colorQuantizePass";
 import { createJohn, sitJohn } from "./john";
+import { loadLuddy } from "./luddy";
 import { createNightSky } from "./nightSky";
+import { createRain, type RoundWindow } from "./rain";
 
 // Camera exported from Blender and converted from its Z up axes to Three's Y up axes
 const CAMERA_POSITION = new THREE.Vector3(8.2939, 3.7724, 3.7348);
@@ -24,6 +26,24 @@ const MOON_SKY_DIRECTION = new THREE.Vector3(-4.77, 4.6, -0.8).sub(CAMERA_POSITI
 // Moonlight comes in steeper than the drawn moon so the window patch lands on the floor
 const MOONLIGHT_DIRECTION = new THREE.Vector3(-1, 0.75, -0.25).normalize();
 const NIGHT_SKY_BRIGHTNESS = 0.506;
+
+// Round hole in the back wall measured from house.glb with its center halfway through the wall
+const WINDOW_HOLE: RoundWindow = {
+  center: new THREE.Vector3(-4.89, 3.88, 0),
+  radius: 2.6,
+  outward: new THREE.Vector3(-1, 0, 0),
+};
+
+// Faintly tinted pane in the window that the room's lamps light like the inside face of real glass
+const PANE_TINT = new THREE.Color(0.75, 0.9, 0.9);
+const PANE_OPACITY = 0.07;
+const PANE_ROUGHNESS = 0.1;
+// Sits this far inside the rain drops so they land on its outer face
+const PANE_INSET = 0.02;
+// Reaches a little past the hole so its rim hides inside the wall
+const PANE_MARGIN = 0.05;
+// After the rain and its drops at one and two and before Luddy at ten so the drops show through it
+const PANE_RENDER_ORDER = 3;
 
 // Mountain picture standing far outside the window facing the camera
 const MOUNTAIN_DISTANCE = 60;
@@ -53,10 +73,25 @@ const BEDSIDE_LIGHT_POSITION = new THREE.Vector3(-2.4, 2.3, 4.3);
 const BEDSIDE_LIGHT_COLOR = new THREE.Color(1, 0.55, 0.25);
 const BEDSIDE_LIGHT_INTENSITY = 6;
 
+// Both lamp bulbs wander up to this far from their resting spot along each axis
+const LIGHT_DRIFT_DISTANCE = 0.04;
+// Seconds per sway along x, y and z kept unrelated so the path never visibly repeats
+const LIGHT_DRIFT_PERIODS = new THREE.Vector3(7.3, 11.9, 9.1);
+// Head start in seconds for the bedside light so the two lamps never sway in step
+const BEDSIDE_DRIFT_OFFSET = 4.2;
+
 // John sits on the flat part of the mattress between the footboard and the pillow
 const JOHN_SEAT = new THREE.Vector3(-3.75, 0.63, 2.1);
 // Child sized at about 1.1 tall when standing
 const JOHN_SCALE = 0.2;
+
+// Luddy floats in the armchair at the back of the room
+// Front end of the right armrest top in the armchair's own space and the left armrest mirrors it across x
+const ARMREST_FRONT = new THREE.Vector3(0.65, 0.75, 0.75);
+// Her head sits between the armrests a little behind her hands so she looks like she leans forward in the chair
+const LUDDY_HEAD_IN_CHAIR = new THREE.Vector3(0, 1.9, 0.25);
+// World units per Ludus game unit which makes her head about half the armchair's width
+const LUDDY_SCALE = 0.5;
 
 const FLOOR_COLOR = new THREE.Color(0x5a3a24);
 const WALL_COLOR = new THREE.Color(0x7a5a40);
@@ -203,10 +238,39 @@ function createMountain(texture: THREE.Texture, camera: THREE.Camera): THREE.Mes
   return mountain;
 }
 
+function createWindowPane(hole: RoundWindow): THREE.Mesh {
+  const material = new THREE.MeshStandardMaterial({
+    color: PANE_TINT,
+    roughness: PANE_ROUGHNESS,
+    metalness: 0,
+    transparent: true,
+    opacity: PANE_OPACITY,
+    depthWrite: false,
+  });
+  const pane = new THREE.Mesh(new THREE.CircleGeometry(hole.radius + PANE_MARGIN, 48), material);
+  pane.name = "window_pane";
+  const inward = hole.outward.clone().negate();
+  pane.position.copy(hole.center).addScaledVector(inward, PANE_INSET);
+  // Circle geometry faces +Z which lookAt turns into the house toward the camera
+  pane.lookAt(pane.position.clone().add(inward));
+  pane.renderOrder = PANE_RENDER_ORDER;
+  return pane;
+}
+
+// Sways a light around its resting spot where the time offset keeps lights out of step with each other
+function driftLight(light: THREE.Light, rest: THREE.Vector3, elapsed: number, timeOffset: number) {
+  const turns = (elapsed + timeOffset) * Math.PI * 2;
+  light.position.set(
+    rest.x + LIGHT_DRIFT_DISTANCE * Math.sin(turns / LIGHT_DRIFT_PERIODS.x),
+    rest.y + LIGHT_DRIFT_DISTANCE * Math.sin(turns / LIGHT_DRIFT_PERIODS.y),
+    rest.z + LIGHT_DRIFT_DISTANCE * Math.sin(turns / LIGHT_DRIFT_PERIODS.z),
+  );
+}
+
 function disposeScene(scene: THREE.Scene) {
   scene.traverse((object) => {
     if (object instanceof THREE.Light) object.dispose();
-    if (!(object instanceof THREE.Mesh)) return;
+    if (!(object instanceof THREE.Mesh || object instanceof THREE.LineSegments)) return;
     object.geometry.dispose();
     const materials = Array.isArray(object.material) ? object.material : [object.material];
     for (const material of materials) {
@@ -219,11 +283,12 @@ function disposeScene(scene: THREE.Scene) {
 }
 
 export const createCottageScene: SceneFactory = async (canvas, signal) => {
-  const [house, interior, johnModel, mountainTexture] = await Promise.all([
+  const [house, interior, johnModel, mountainTexture, luddy] = await Promise.all([
     loader.loadAsync("/models/house.glb"),
     loader.loadAsync("/models/interior.glb"),
     loader.loadAsync("/models/john.glb"),
     textureLoader.loadAsync("/images/scene/mountain.png"),
+    loadLuddy(),
   ]);
   if (signal.aborted) return null;
 
@@ -243,6 +308,12 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   const mountain = createMountain(mountainTexture, camera);
   scene.add(mountain);
 
+  const rain = createRain(camera.position, WINDOW_HOLE);
+  scene.add(rain.root);
+
+  const pane = createWindowPane(WINDOW_HOLE);
+  scene.add(pane);
+
   paintHouse(house.scene);
   scene.add(house.scene);
   scene.add(interior.scene);
@@ -259,6 +330,20 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   if (chair) john.root.lookAt(chair.position.x, JOHN_SEAT.y, chair.position.z);
   scene.add(john.root);
 
+  luddy.root.scale.setScalar(LUDDY_SCALE);
+  const armchair = interior.scene.getObjectByName("armchair_pillows");
+  const teapot = interior.scene.getObjectByName("teapot");
+  if (armchair) {
+    armchair.updateWorldMatrix(true, false);
+    luddy.root.position.copy(armchair.localToWorld(LUDDY_HEAD_IN_CHAIR.clone()));
+    // She turns toward the teapot on the long table without tilting down to it
+    if (teapot) luddy.root.lookAt(teapot.position.x, luddy.root.position.y, teapot.position.z);
+    // The game's right hand takes the armrest on the chair's +x side which is on her right as seen from the camera
+    luddy.restHandOn("right", armchair.localToWorld(ARMREST_FRONT.clone()));
+    luddy.restHandOn("left", armchair.localToWorld(ARMREST_FRONT.clone().setX(-ARMREST_FRONT.x)));
+  }
+  scene.add(luddy.root);
+
   scene.traverse((object) => {
     object.castShadow = true;
     object.receiveShadow = true;
@@ -271,6 +356,18 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
     backdrop.castShadow = false;
     backdrop.receiveShadow = false;
   }
+  // Unlit sprites like in Ludus so she neither casts nor catches shadows
+  luddy.root.traverse((object) => {
+    object.castShadow = false;
+    object.receiveShadow = false;
+  });
+  // The pane and the rain drops on it would block the moonlight patch on the floor
+  rain.root.traverse((object) => {
+    object.castShadow = false;
+    object.receiveShadow = false;
+  });
+  pane.castShadow = false;
+  pane.receiveShadow = false;
 
   scene.add(new THREE.AmbientLight(0xffffff, AMBIENT_INTENSITY));
 
@@ -291,7 +388,9 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   lampLight.castShadow = true;
   lampLight.shadow.mapSize.set(128, 128);
   lampLight.shadow.normalBias = 0.02;
-  if (lamp) lampLight.position.copy(lamp.position).add(LAMP_OFFSET);
+  const lampRest = new THREE.Vector3();
+  if (lamp) lampRest.copy(lamp.position).add(LAMP_OFFSET);
+  lampLight.position.copy(lampRest);
   scene.add(lampLight);
 
   const bedsideLight = new THREE.PointLight(BEDSIDE_LIGHT_COLOR, BEDSIDE_LIGHT_INTENSITY, 0, 2);
@@ -307,7 +406,7 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  // Only John's bob moves and it stays within about a shadow map texel so the shadow maps are drawn once
+  // John's bob and the lamp drift stay within about a shadow map texel so the shadow maps are drawn once
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
@@ -324,6 +423,7 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
     renderer.setSize(width, height, false);
     composer.setPixelRatio(pixelRatio);
     composer.setSize(width, height);
+    rain.resize(width * pixelRatio, height * pixelRatio);
     camera.aspect = width / height;
     camera.setFocalLength(FOCAL_LENGTH_MM);
   };
@@ -332,7 +432,11 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
   let elapsed = 0;
   const render = (dt: number) => {
     elapsed += dt;
+    driftLight(lampLight, lampRest, elapsed, 0);
+    driftLight(bedsideLight, BEDSIDE_LIGHT_POSITION, elapsed, BEDSIDE_DRIFT_OFFSET);
     john.bob(elapsed);
+    luddy.update(elapsed);
+    rain.update(elapsed);
     composer.render(dt);
   };
 
