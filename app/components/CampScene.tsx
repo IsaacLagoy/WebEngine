@@ -1,9 +1,8 @@
 "use client";
 
-import { WebGLCanvas } from "@/lib/webgl-canvas";
-import { createCampfireScene } from "@/lib/scenes";
+import ThreeCanvas from "@/lib/three-scene/ThreeCanvas";
+import { createCampfireScene } from "@/lib/three-scene/campfireScene";
 
 export default function CampScene() {
-  return <WebGLCanvas sceneFactory={createCampfireScene}/>;
+  return <ThreeCanvas sceneFactory={createCampfireScene} />;
 }
-

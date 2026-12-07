@@ -47,6 +47,5 @@ next-env.d.ts
 serviceAccountKey.json
 seed.ts
 
-lib/webgl-canvas/dist/
 *.log
 *.rules
