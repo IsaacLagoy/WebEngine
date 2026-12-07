@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import ProjectPageLayout from "../../components/ProjectPageLayout";
 import ProjectHero from "../../components/ProjectHero";
 import FeaturesGrid from "../../components/FeaturesGrid";
@@ -61,10 +62,13 @@ export default function POSSystemPage() {
         <p>
           The customizable meal builder allows customers to select their meal size, choose from multiple entree options, and pick their preferred sides. This intuitive interface guides users through the selection process, ensuring they create the perfect meal while clearly displaying pricing and portion information.
         </p>
-        <img 
-          src="/images/projects/pos_byo.png" 
+        <Image
+          src="/images/projects/pos_byo.png"
+          width={3000}
+          height={1566}
+          sizes="(max-width: 1024px) 100vw, 1024px"
           alt="Build Your Own Menu Interface" 
-          className="w-full rounded-lg mt-6"
+          className="w-full h-auto rounded-lg mt-6"
         />
       </ContentSection>
 
@@ -72,10 +76,13 @@ export default function POSSystemPage() {
         <p>
           One of the system's standout features is the AI chat assistant, which I designed and implemented using the OpenAI API. The assistant helps customers navigate the menu, answer questions about ingredients and options, and complete their orders in multiple languages. This feature makes the kiosk accessible to a broader audience and reduces the learning curve for first-time users, creating a more inclusive dining experience.
         </p>
-        <img 
-          src="/images/projects/pos_ai.png" 
+        <Image
+          src="/images/projects/pos_ai.png"
+          width={1942}
+          height={1576}
+          sizes="(max-width: 1024px) 100vw, 1024px"
           alt="AI Ordering Assistant" 
-          className="w-full rounded-lg mt-6"
+          className="w-full h-auto rounded-lg mt-6"
         />
       </ContentSection>
 
@@ -83,10 +90,13 @@ export default function POSSystemPage() {
         <p>
           The kitchen view provides employees with a live dashboard of incoming orders, displaying all active orders and their status. As kitchen staff prepare items, the system automatically tracks inventory usage, ensuring accurate stock levels and preventing overselling. This real-time coordination between the front-of-house kiosk and back-of-house operations streamlines the entire restaurant workflow.
         </p>
-        <img 
-          src="/images/projects/pos_kitchen.png" 
+        <Image
+          src="/images/projects/pos_kitchen.png"
+          width={2460}
+          height={1526}
+          sizes="(max-width: 1024px) 100vw, 1024px"
           alt="Kitchen Management View" 
-          className="w-full rounded-lg mt-6"
+          className="w-full h-auto rounded-lg mt-6"
         />
       </ContentSection>
 

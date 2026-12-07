@@ -192,8 +192,10 @@ useLayoutEffect(() => {
             <div className="md:col-span-2">
               <Glass className="p-6 md:p-8 h-full flex items-center">
                 <div className="flex items-center gap-6 w-full">
-                  <img
-                    src="/images/school/tamu_logo.png" 
+                  <Image
+                    src="/images/school/tamu_logo.png"
+                    width={96}
+                    height={96}
                     alt="Texas A&M University"
                     className="w-20 h-20 md:w-24 md:h-24 object-contain opacity-90 shrink-0"
                     onError={(e) => {

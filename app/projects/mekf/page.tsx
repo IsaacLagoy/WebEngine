@@ -2,8 +2,6 @@
 
 import ProjectPageLayout from "../../components/ProjectPageLayout";
 import ProjectHero from "../../components/ProjectHero";
-import FeaturesGrid from "../../components/FeaturesGrid";
-import ContentSection from "../../components/ContentSection";
 import GlassyVideo from "../../components/GlassyVideo";
 
 export default function MEKFPage() {

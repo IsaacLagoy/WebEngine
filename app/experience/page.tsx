@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Glass from "../components/Glass";
 
 interface GameAward {
@@ -92,8 +93,11 @@ export default function ExperiencePage() {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <img 
-                  src="/images/projects/mekf.jpg" 
+                <Image
+                  src="/images/projects/mekf.jpg"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                   alt="MEKF"
                   className="w-full h-48 object-cover rounded-lg"
                   onError={(e) => {
@@ -101,8 +105,11 @@ export default function ExperiencePage() {
                     target.style.display = 'none';
                   }}
                 />
-                <img 
-                  src="/images/work/windhover_desk.png" 
+                <Image
+                  src="/images/work/windhover_desk.png"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                   alt="Windhover Desk"
                   className="w-full h-48 object-cover rounded-lg"
                   onError={(e) => {
@@ -110,8 +117,11 @@ export default function ExperiencePage() {
                     target.style.display = 'none';
                   }}
                 />
-                <img 
-                  src="/images/projects/visage.jpg" 
+                <Image
+                  src="/images/projects/visage.jpg"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                   alt="Visage"
                   className="w-full h-48 object-cover rounded-lg"
                   onError={(e) => {
@@ -137,8 +147,10 @@ export default function ExperiencePage() {
             <Glass className="p-6 md:p-8 hover:bg-white/15 transition-all duration-300">
               <div className="flex flex-col md:flex-row gap-6 md:gap-8 mb-6">
                 <div className="w-32 h-32 md:w-40 md:h-40 shrink-0 flex items-center justify-center">
-                  <img
+                  <Image
                     src="/images/work/iSTAR_logo.png"
+                    width={160}
+                    height={160}
                     alt="iSTAR"
                     className="max-w-full max-h-full object-contain opacity-90"
                     onError={(e) => {
@@ -182,8 +194,10 @@ export default function ExperiencePage() {
             <Glass className="p-6 md:p-8 hover:bg-white/15 transition-all duration-300">
               <div className="flex flex-col md:flex-row gap-6 md:gap-8 mb-6">
                 <div className="w-32 h-32 md:w-40 md:h-40 shrink-0 flex items-center justify-center">
-                  <img
+                  <Image
                     src="/images/school/tagd_logo.png"
+                    width={160}
+                    height={160}
                     alt="TAGD"
                     className="max-w-full max-h-full object-contain opacity-90"
                     onError={(e) => {
@@ -202,8 +216,11 @@ export default function ExperiencePage() {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <img 
-                  src="/images/school/tagd_lots_of_members.jpg" 
+                <Image
+                  src="/images/school/tagd_lots_of_members.jpg"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                   alt="TAGD Members"
                   className="w-full h-48 object-cover rounded-lg"
                   onError={(e) => {
@@ -211,8 +228,11 @@ export default function ExperiencePage() {
                     target.style.display = 'none';
                   }}
                 />
-                <img 
-                  src="/images/school/tagd_presenting.jpg" 
+                <Image
+                  src="/images/school/tagd_presenting.jpg"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                   alt="TAGD Presentation"
                   className="w-full h-48 object-cover rounded-lg"
                   onError={(e) => {
@@ -220,8 +240,11 @@ export default function ExperiencePage() {
                     target.style.display = 'none';
                   }}
                 />
-                <img 
-                  src="/images/school/tagd_tabling.jpg" 
+                <Image
+                  src="/images/school/tagd_tabling.jpg"
+                  width={800}
+                  height={600}
+                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
                   alt="TAGD Tabling"
                   className="w-full h-48 object-cover rounded-lg"
                   onError={(e) => {
@@ -247,8 +270,10 @@ export default function ExperiencePage() {
             <Glass className="p-6 md:p-8 hover:bg-white/15 transition-all duration-300">
               <div className="flex flex-col md:flex-row gap-6 md:gap-8">
                 <div className="w-32 h-32 md:w-40 md:h-40 shrink-0 flex items-center justify-center">
-                  <img
+                  <Image
                     src="/images/work/structurology_logo.png"
+                    width={160}
+                    height={160}
                     alt="Structurology"
                     className="max-w-full max-h-full object-contain opacity-90"
                     onError={(e) => {
@@ -293,10 +318,12 @@ export default function ExperiencePage() {
                   >
                     <Glass className="p-0 overflow-hidden hover:bg-white/15 transition-all duration-300 h-full flex flex-col">
                       <div className="aspect-video relative bg-white/5 overflow-hidden">
-                        <img
+                        <Image
                           src={`/images/projects/${award.image}`}
                           alt={award.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          fill
+                          sizes={isLarge ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"}
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
                             target.style.display = 'none';
