@@ -137,24 +137,24 @@ useLayoutEffect(() => {
             {/* Column 2, Rows 1-2 - Latest Project */}
             <div className="md:row-span-2">
               <Link
-                href={"/projects/oldnology"}
+                href={"/projects/lucid-ludus"}
                 className="group block h-full"
               >
                 <Glass className="p-4 md:p-5 h-full flex flex-col transition-all duration-300 hover:scale-105 hover:bg-white/5 cursor-pointer">
                   <div className="relative aspect-2/1 mb-3 rounded-lg overflow-hidden bg-white/5">
                     <Image
-                      src={"/images/projects/oldnology.png"}
-                      alt={"Oldnology"}
+                      src={"/images/projects/lucid_ludus.jpg"}
+                      alt={"Lucid Ludus"}
                       fill
                       className="object-cover group-hover:scale-110 transition-transform duration-300"
                       sizes="(max-width: 768px) 100vw, 33vw"
                     />
                   </div>
                   <h3 className="text-lg md:text-xl font-bold text-white mb-2 group-hover:text-white transition-colors">
-                    {"Oldnology"}
+                    {"Lucid Ludus"}
                   </h3>
                   <p className="text-white/80 text-xs md:text-sm leading-relaxed">
-                    {"You are oldnology and you have to fight newnology so get with the times."}
+                    {"Escape the Nightmare"}
                   </p>
                 </Glass>
               </Link>

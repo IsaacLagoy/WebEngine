@@ -57,7 +57,6 @@ export default function Y86Page() {
         imageAlt="x86-Like CPU"
         description="The final project for my computer organization class was to create a y86 CPU, which is a reduced version of x86."
       />
-
       <div>
         <h2 className="text-2xl md:text-3xl font-bold text-white mb-6 text-center">
           Instruction Set
@@ -75,18 +74,6 @@ export default function Y86Page() {
           ))}
         </div>
       </div>
-
-      <ContentSection title="About">
-        <p>
-          This project was the final assignment for a computer organization class, requiring the implementation of a y86 CPU. The y86 instruction set architecture is a simplified version of x86, designed for educational purposes.
-        </p>
-        <p>
-          The CPU implementation includes all the core components: instruction fetch, decode, execute, memory access, and writeback stages. The instruction set supports basic arithmetic operations, memory access, stack operations, and control flow.
-        </p>
-        <p>
-          This project provided hands-on experience with CPU architecture, instruction pipelining, and the low-level operations that make modern computing possible.
-        </p>
-      </ContentSection>
     </ProjectPageLayout>
   );
 }

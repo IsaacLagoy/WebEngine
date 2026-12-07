@@ -4,29 +4,9 @@ import Link from "next/link";
 import ProjectPageLayout from "../../components/ProjectPageLayout";
 import ProjectHero from "../../components/ProjectHero";
 import AwardSection from "../../components/AwardSection";
-import FeaturesGrid from "../../components/FeaturesGrid";
-import ContentSection from "../../components/ContentSection";
+import GlassyVideo from "../../components/GlassyVideo";
 
 export default function DiceyDecksPage() {
-  const features = [
-    {
-      title: "Dungeon Exploration",
-      description: "Travel through dungeons in search of spell cards, encountering enemies and collecting rewards.",
-    },
-    {
-      title: "Card Collection",
-      description: "Collect spell cards to build your deck and become more powerful as you progress.",
-    },
-    {
-      title: "Combat System",
-      description: "Defeat enemies using your collected cards and strategic gameplay.",
-    },
-    {
-      title: "Proof of Concept",
-      description: "The original proof of concept that demonstrated Python could power a full 3D game.",
-    },
-  ];
-
   return (
     <ProjectPageLayout>
       <ProjectHero
@@ -56,23 +36,10 @@ export default function DiceyDecksPage() {
         awardImageAlt="Spring 2024 Best in Programming Award"
       />
 
-      <FeaturesGrid title="Game Features" features={features} />
-
-      <ContentSection title="The Beginning">
-        <p>
-          Dicey Decks was the original proof of concept that started it all. Created during a game jam under the pressure of ETAM, this game proved that you could build a complete 3D game entirely in Python and GLSL, without relying on existing game engines.
-        </p>
-        <p>
-          While the game had its flaws, it demonstrated the core concept: Python could be used for real-time 3D graphics and game development. This proof of concept directly led to the development of{" "}
-          <Link href="/projects/basilisk" className="text-white underline hover:text-white/80">
-            Basilisk Engine
-          </Link>
-          , which would go on to power multiple award-winning games.
-        </p>
-        <p>
-          Winning the Spring 2024 TAGD Programming Award validated the approach and showed that Python-based game development was not just possible, but could produce competitive results.
-        </p>
-      </ContentSection>
+      <GlassyVideo
+        embedLink="https://www.youtube.com/embed/cOjFGFZdYtQ?si=6JX5djutSFkwqjz5"
+        title="Dicey Decks"
+      />
     </ProjectPageLayout>
   );
 }

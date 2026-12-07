@@ -3,6 +3,7 @@
 import ProjectPageLayout from "../../components/ProjectPageLayout";
 import ProjectHero from "../../components/ProjectHero";
 import AwardSection from "../../components/AwardSection";
+import GlassyVideo from "../../components/GlassyVideo";
 
 export default function OldnologyPage() {
   return (
@@ -28,6 +29,11 @@ export default function OldnologyPage() {
         }
         awardImage="/images/projects/spring_best_programming_2025.png"
         awardImageAlt="Spring 2025 Best in Programming Award"
+      />
+
+      <GlassyVideo
+        embedLink="https://www.youtube.com/embed/mqI8JlMLk_8"
+        title="Oldnology"
       />
     </ProjectPageLayout>
   );

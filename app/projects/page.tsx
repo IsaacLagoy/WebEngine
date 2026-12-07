@@ -17,6 +17,14 @@ interface Project {
 
 const projects: Project[] = [
   {
+    id: "lucid-ludus",
+    title: "Lucid Ludus",
+    description: "Escape the Nightmare",
+    image: "/images/projects/lucid_ludus.jpg",
+    href: "/projects/lucid-ludus",
+    types: ["game"],
+  },
+  {
     id: "mekf",
     title: "MEKF",
     description: "A multiplicative extended Kalman filter for Windhover Labs, running in Gazebo SITL.",
@@ -76,6 +84,14 @@ const projects: Project[] = [
     types: ["game"],
   },
   {
+    id: "on-the-house",
+    title: "On The House",
+    description: "If you can't beat'em, gambl'em!",
+    image: "/images/projects/on_the_house.png",
+    href: "/projects/on-the-house",
+    types: ["game"],
+  },
+  {
     id: "oldnology",
     title: "Oldnology",
     description: "You are oldnology and you have to fight newnology so get with the times.",
@@ -112,6 +128,7 @@ const projects: Project[] = [
     description: "An AI-powered POS system that manages customer orders and provides Text-to-Speech responses.",
     image: "/images/projects/pos_home.png",
     href: "/projects/pos-system",
+    hidden: true,
   },
   {
     id: "avbd3d",

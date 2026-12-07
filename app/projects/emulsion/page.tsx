@@ -4,41 +4,9 @@ import Link from "next/link";
 import ProjectPageLayout from "../../components/ProjectPageLayout";
 import ProjectHero from "../../components/ProjectHero";
 import AwardSection from "../../components/AwardSection";
-import FeaturesGrid from "../../components/FeaturesGrid";
-import ContentSection from "../../components/ContentSection";
-import ConceptCards from "../../components/ConceptCards";
+import GlassyVideo from "../../components/GlassyVideo";
 
 export default function EmulsionPage() {
-  const features = [
-    {
-      title: "Two Dimensions",
-      description: "Navigate between The Plain, a barren world void of color, and The Sight, a brighter dimension filled with demons.",
-    },
-    {
-      title: "Combat System",
-      description: "Use your trusty gun to vanquish monsters and survive the interdimensional peril.",
-    },
-    {
-      title: "Dimensional Shifting",
-      description: "Switch between dimensions strategically to overcome challenges and escape.",
-    },
-    {
-      title: "Basilisk Engine",
-      description: "Built with Basilisk Engine, proving Python can compete with major game engines.",
-    },
-  ];
-
-  const concepts = [
-    {
-      title: "The Plain",
-      description: "A completely barren world void of color. This dimension offers safety but limited visibility, forcing you to navigate carefully through its desolate landscape.",
-    },
-    {
-      title: "The Sight",
-      description: "A brighter dimension filled with demons. While more visible, this dimension is dangerous. You must use your gun strategically to survive and progress.",
-    },
-  ];
-
   return (
     <ProjectPageLayout>
       <ProjectHero
@@ -68,22 +36,10 @@ export default function EmulsionPage() {
         awardImageAlt="Chillennium 2025 2nd Place Award"
       />
 
-      <FeaturesGrid title="Game Features" features={features} />
-
-      <ContentSection title="A Milestone for Basilisk Engine">
-        <p>
-          Emulsion represents a pivotal moment for{" "}
-          <Link href="/projects/basilisk" className="text-white underline hover:text-white/80">
-            Basilisk Engine
-          </Link>
-          . Competing against teams using established engines like Godot, Unreal, and Unity, Emulsion proved that a Python-based engine could not only compete but excel.
-        </p>
-        <p>
-          Winning 2nd place at Chillennium 2025, a competition with over 50 teams, demonstrated that Basilisk Engine was more than just a proof of concept. It was a viable tool for creating polished, competitive games.
-        </p>
-      </ContentSection>
-
-      <ConceptCards concepts={concepts} />
+      <GlassyVideo
+        embedLink="https://www.youtube.com/embed/7F3wWIYcwN8"
+        title="Emulsion"
+      />
     </ProjectPageLayout>
   );
 }

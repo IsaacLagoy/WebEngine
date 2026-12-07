@@ -8,25 +8,6 @@ import ContentSection from "../../components/ContentSection";
 import GlassyVideo from "../../components/GlassyVideo";
 
 export default function AVBD3DPage() {
-  const features = [
-    {
-      title: "3D Physics Simulation",
-      description: "Extension of Roblox and University of Utah's 2D AVBD algorithm into full 3D space with rigid body dynamics.",
-    },
-    {
-      title: "GJK/EPA Collision Detection",
-      description: "In-progress collision pipeline using Gilbert-Johnson-Keerthi and Expanding Polytope Algorithm for good-enough contact generation.",
-    },
-    {
-      title: "Configurable Debug Visualization",
-      description: "Built-in options to visualize normals, constraints, wireframes, EPA vertices, and contact points for development.",
-    },
-    {
-      title: "Basilisk Engine Compatible",
-      description: "Designed with compatibility in mind for the future C++ version of Basilisk Engine using modern rendering libraries.",
-    }
-  ];
-
   return (
     <ProjectPageLayout>
       <ProjectHero
@@ -41,18 +22,10 @@ export default function AVBD3DPage() {
         ]}
       />
 
-      <FeaturesGrid title="Technical Features" features={features} />
-
       <GlassyVideo 
         embedLink="https://www.youtube.com/embed/_X5YvO2wDbI?si=368OqLXbG6ipr1Wu" 
         title="AVBD 3D Simulation Demo" 
       />
-
-      <ContentSection title="About the Project">
-        <p>
-          AVBD 3D is an ongoing implementation that extends the Augmented Vertex Block Descent algorithm from 2D to 3D. Based on the public 2D demo from the University of Utah and Roblox's collaborative research. The project is currently in active development as I work through understanding the intricacies of AVBD and debugging the 3D implementation. 
-        </p>
-      </ContentSection>
 
       <ContentSection title="Key Architectural Changes">
         <p>

@@ -4,29 +4,9 @@ import Link from "next/link";
 import ProjectPageLayout from "../../components/ProjectPageLayout";
 import ProjectHero from "../../components/ProjectHero";
 import AwardSection from "../../components/AwardSection";
-import FeaturesGrid from "../../components/FeaturesGrid";
-import ContentSection from "../../components/ContentSection";
+import GlassyVideo from "../../components/GlassyVideo";
 
 export default function IndepenDanceDayPage() {
-  const features = [
-    {
-      title: "Physics-Based Puzzles",
-      description: "Solve puzzles using John's precision cutting laser to navigate obstacles and progress.",
-    },
-    {
-      title: "Story-Driven",
-      description: "Help John rewrite history by infiltrating the White House and modifying the Declaration of Independence.",
-    },
-    {
-      title: "Engine-Focused Design",
-      description: "The first game created using the engine-focused paradigm, keeping game code separate from Basilisk.",
-    },
-    {
-      title: "Basilisk Engine",
-      description: "Built with Basilisk Engine, demonstrating the engine's capabilities for narrative-driven games.",
-    },
-  ];
-
   return (
     <ProjectPageLayout>
       <ProjectHero
@@ -56,20 +36,10 @@ export default function IndepenDanceDayPage() {
         awardImageAlt="Fall 2024 Best in Game Design Award"
       />
 
-      <FeaturesGrid title="Game Features" features={features} />
-
-      <ContentSection title="Engine-Focused Paradigm">
-        <p>
-          IndepenDance Day marked an important shift in how we approached game development with{" "}
-          <Link href="/projects/basilisk" className="text-white underline hover:text-white/80">
-            Basilisk Engine
-          </Link>
-          . This was the first game created using our engine-focused paradigm, where we deliberately kept the game's code completely separate from the engine's code.
-        </p>
-        <p>
-          This separation allowed us to package Basilisk Engine as a standalone Python package after the semester, making it available for others to use. The clean architecture demonstrated that Basilisk could be used as a proper game engine, not just a one-off project.
-        </p>
-      </ContentSection>
+      <GlassyVideo
+        embedLink="https://www.youtube.com/embed/ueXrhgk17CE?start=50"
+        title="IndepenDance Day"
+      />
     </ProjectPageLayout>
   );
 }
