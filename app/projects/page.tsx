@@ -12,6 +12,7 @@ interface Project {
   image: string;
   href: string;
   types?: string[];
+  hidden?: boolean;
 }
 
 const projects: Project[] = [
@@ -141,6 +142,7 @@ const projects: Project[] = [
     description: "A machine learning bot that trains to play Tetris using genetic algorithms and weighted scoring.",
     image: "/images/projects/tetris_ml.png",
     href: "/projects/tetris-ml",
+    hidden: true,
   },
   {
     id: "cheese-truck",
@@ -148,6 +150,7 @@ const projects: Project[] = [
     description: "A food truck management simulation demonstrating object-oriented programming with threads and JavaFX.",
     image: "/images/projects/cheese_truck.png",
     href: "/projects/cheese-truck",
+    hidden: true,
   },
   {
     id: "visual-sorters",
@@ -155,6 +158,7 @@ const projects: Project[] = [
     description: "A program that displays the process sorting algorithms take to sort an array with visual feedback.",
     image: "/images/projects/quick_sort.png",
     href: "/projects/visual-sorters",
+    hidden: true,
   },
   {
     id: "y86",
@@ -165,10 +169,13 @@ const projects: Project[] = [
   },
 ];
 
+// Hidden projects keep their pages but are left off the grid
+const visibleProjects = projects.filter((project) => !project.hidden);
+
 export default function ProjectsPage() {
   const availableTypes = useMemo(() => {
     const uniqueTypes = new Set<string>();
-    for (const project of projects) {
+    for (const project of visibleProjects) {
       for (const type of project.types ?? []) {
         uniqueTypes.add(type);
       }
@@ -181,9 +188,9 @@ export default function ProjectsPage() {
 
   const filteredProjects = useMemo(() => {
     if (filter === "all") {
-      return projects;
+      return visibleProjects;
     }
-    return projects.filter((project) => (project.types ?? []).includes(filter));
+    return visibleProjects.filter((project) => (project.types ?? []).includes(filter));
   }, [filter]);
 
   const typeCounts = useMemo(() => {
@@ -191,7 +198,7 @@ export default function ProjectsPage() {
     for (const type of availableTypes) {
       counts.set(type, 0);
     }
-    for (const project of projects) {
+    for (const project of visibleProjects) {
       for (const type of project.types ?? []) {
         counts.set(type, (counts.get(type) ?? 0) + 1);
       }
@@ -225,7 +232,7 @@ export default function ProjectsPage() {
                     : "bg-white/5 border-white/20 text-white/80 hover:bg-white/10"
                 }`}
               >
-                All ({projects.length})
+                All ({visibleProjects.length})
               </button>
               {availableTypes.map((type) => (
                 <button
