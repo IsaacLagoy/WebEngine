@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import IdleWrapper from "./IdleWrapper";
 import Header from "./Header";
 
-const CampScene = dynamic(() => import("./CampScene"), { ssr: false });
+const CottageScene = dynamic(() => import("./CottageScene"), { ssr: false });
 
 const DISABLE_BACKGROUND_AND_IDLE: string[] = [
   "/games/matrix-stack",
@@ -27,7 +27,7 @@ export default function RootShell({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="fixed inset-0 z-0 w-screen h-screen bg-black">
-        <CampScene />
+        <CottageScene />
       </div>
       <IdleWrapper idleTimeoutSeconds={300}>
         <Header />
