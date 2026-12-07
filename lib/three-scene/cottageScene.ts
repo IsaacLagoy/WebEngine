@@ -8,6 +8,7 @@ import { createJohn, sitJohn } from "./john";
 import { loadLuddy } from "./luddy";
 import { createNightSky } from "./nightSky";
 import { createRain, type RoundWindow } from "./rain";
+import { HOUSE_MODEL_URL, INTERIOR_MODEL_URL, JOHN_MODEL_URL, MOUNTAIN_TEXTURE_URL } from "./sceneAssets";
 
 // Camera exported from Blender and converted from its Z up axes to Three's Y up axes
 const CAMERA_POSITION = new THREE.Vector3(8.2939, 3.7724, 3.7348);
@@ -284,10 +285,10 @@ function disposeScene(scene: THREE.Scene) {
 
 export const createCottageScene: SceneFactory = async (canvas, signal) => {
   const [house, interior, johnModel, mountainTexture, luddy] = await Promise.all([
-    loader.loadAsync("/models/house.glb"),
-    loader.loadAsync("/models/interior.glb"),
-    loader.loadAsync("/models/john.glb"),
-    textureLoader.loadAsync("/images/scene/mountain.png"),
+    loader.loadAsync(HOUSE_MODEL_URL),
+    loader.loadAsync(INTERIOR_MODEL_URL),
+    loader.loadAsync(JOHN_MODEL_URL),
+    textureLoader.loadAsync(MOUNTAIN_TEXTURE_URL),
     loadLuddy(),
   ]);
   if (signal.aborted) return null;
@@ -412,7 +413,8 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(createColorQuantizePass());
+  const quantizePass = createColorQuantizePass();
+  composer.addPass(quantizePass);
 
   const resize = () => {
     const width = canvas.clientWidth;
@@ -440,7 +442,15 @@ export const createCottageScene: SceneFactory = async (canvas, signal) => {
     composer.render(dt);
   };
 
-  await renderer.compileAsync(scene, camera);
+  // Shader variants depend on the render target so the scene compiles against the composer's buffer it is drawn into
+  renderer.setRenderTarget(composer.readBuffer);
+  const sceneCompiled = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  // The quantize pass draws to the screen outside the scene so a stand in quad compiles its shader
+  const quantizeQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quantizePass.material);
+  const quantizeCompiled = renderer.compileAsync(quantizeQuad, camera);
+  await Promise.all([sceneCompiled, quantizeCompiled]);
+  quantizeQuad.geometry.dispose();
   render(0);
 
   return {

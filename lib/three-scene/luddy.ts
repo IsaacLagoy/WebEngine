@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { LUDDY_SPRITE_FOLDER, LUDDY_SPRITES } from "./sceneAssets";
 
 // Rebuilds Luddy from Ludus as flat unlit sprites in her resting pose with the left eye open and the right eye under her hair
 // Offsets, sizes and layers copy her Kerf nodes so one game unit is one unit of the root's scale
@@ -15,21 +16,7 @@ export interface Luddy {
   update: (elapsed: number) => void;
 }
 
-const SPRITE_FOLDER = "/images/luddy/";
-const SPRITES = [
-  "head",
-  "hair-back",
-  "hair-left",
-  "hair-right",
-  "nose",
-  "mouth-neutral",
-  "eye-normal-left",
-  "iris-left",
-  "pupil-left",
-  "eye-brow-left",
-  "hand-rest",
-] as const;
-type SpriteName = (typeof SPRITES)[number];
+type SpriteName = (typeof LUDDY_SPRITES)[number];
 
 // Draw order relative to the head taken from RenderLayer.h and the Luddy node files
 const LAYER = {
@@ -85,7 +72,7 @@ const HAND_REST_PIXELS = new THREE.Vector2(571, 418);
 const textureLoader = new THREE.TextureLoader();
 
 async function loadTexture(name: SpriteName): Promise<THREE.Texture> {
-  const texture = await textureLoader.loadAsync(`${SPRITE_FOLDER}${name}.png`);
+  const texture = await textureLoader.loadAsync(`${LUDDY_SPRITE_FOLDER}${name}.png`);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
@@ -99,13 +86,13 @@ function node(x: number, y: number, scaleX: number, scaleY = scaleX): THREE.Grou
 }
 
 export async function loadLuddy(): Promise<Luddy> {
-  const textures = await Promise.all(SPRITES.map(loadTexture));
+  const textures = await Promise.all(LUDDY_SPRITES.map(loadTexture));
   const quad = new THREE.PlaneGeometry(2, 2);
 
   // Sized from the image's pixels over its part's normalizer the same way the game sizes its quads
   const sprite = (name: SpriteName, x: number, y: number, pixelsX: number, pixelsY: number, normalizer: number, layer: number) => {
     const material = new THREE.MeshBasicMaterial({
-      map: textures[SPRITES.indexOf(name)],
+      map: textures[LUDDY_SPRITES.indexOf(name)],
       transparent: true,
       depthWrite: false,
     });

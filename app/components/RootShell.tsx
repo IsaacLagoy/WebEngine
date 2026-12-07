@@ -1,10 +1,12 @@
 "use client";
 
 import { ReactNode } from "react";
+import { preload } from "react-dom";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import IdleWrapper from "./IdleWrapper";
 import Header from "./Header";
+import { LUDDY_SPRITE_URLS, MODEL_URLS, MOUNTAIN_TEXTURE_URL } from "@/lib/three-scene/sceneAssets";
 
 const CottageScene = dynamic(() => import("./CottageScene"), { ssr: false });
 
@@ -22,6 +24,12 @@ export default function RootShell({ children }: { children: ReactNode }) {
   if (disableExtras) {
     return <div className="relative z-10">{children}</div>;
   }
+
+  // Starts the scene downloads with the page instead of after three loads and the scene mounts
+  // Cross origin modes match the anonymous requests three's loaders make so the browser reuses these responses
+  for (const url of MODEL_URLS) preload(url, { as: "fetch", crossOrigin: "anonymous" });
+  preload(MOUNTAIN_TEXTURE_URL, { as: "image", crossOrigin: "anonymous" });
+  for (const url of LUDDY_SPRITE_URLS) preload(url, { as: "image", crossOrigin: "anonymous" });
 
   return (
     <>

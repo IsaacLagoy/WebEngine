@@ -89,7 +89,13 @@ export default function ThreeCanvas({ sceneFactory, targetFPS = 20 }: ThreeCanva
   return (
     <div ref={containerRef} className="relative h-full w-full">
       <canvas ref={canvasRef} className="block h-full w-full" />
-      {isLoading && <div className="absolute inset-0 bg-black" />}
+      {/* Black cover that fades out once the first frame is drawn */}
+      <div
+        className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-1000 ease-out motion-reduce:transition-none ${
+          isLoading ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
     </div>
   );
 }
