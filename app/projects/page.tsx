@@ -45,6 +45,13 @@ const projects: Project[] = [
     image: "/images/projects/bad_apple_suzanne.png",
     href: "/projects/bad-apple-suzanne",
   },
+    {
+    id: "sojourn",
+    title: "Capstone - Sojourn",
+    description: "Sponsored by Lockheed Martin.",
+    image: "/images/projects/capstone-sojourn.png",
+    href: "/projects/sojourn",
+  },
   {
     id: "ray-trace",
     title: "Monte Carlo Ray Tracer",
