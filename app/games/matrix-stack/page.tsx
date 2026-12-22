@@ -318,6 +318,7 @@ function renderShapes(
   H: number,
   panX: number,
   panY: number,
+  labelPx: number,
 ): void {
   ctx.clearRect(0, 0, W, H);
 
@@ -359,12 +360,12 @@ function renderShapes(
   ctx.save();
   ctx.scale(1 / WORLD_SCALE, -1 / WORLD_SCALE);
   ctx.fillStyle = "rgba(255,255,255,0.2)";
-  ctx.font = "9px 'JetBrains Mono', monospace";
+  ctx.font = `${labelPx}px 'JetBrains Mono', monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (let u = startX; u <= endX; u++) {
     if (u === 0) continue;
-    ctx.fillText(String(u), u * WORLD_SCALE, 10);
+    ctx.fillText(String(u), u * WORLD_SCALE, labelPx);
   }
   ctx.textAlign = "right";
   for (let u = startY; u <= endY; u++) {
@@ -408,7 +409,7 @@ function renderShapes(
     ctx.translate(cx, cy);
     ctx.scale(1 / WORLD_SCALE, -1 / WORLD_SCALE);
     ctx.fillStyle = color;
-    ctx.font = "bold 9px 'JetBrains Mono', monospace";
+    ctx.font = `bold ${labelPx}px 'JetBrains Mono', monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(idx + 1), 0, 0);
@@ -456,6 +457,9 @@ const CANVAS_RES = 512;
 const UNITS_VISIBLE = 5; // world units from center to each edge
 const WORLD_SCALE = CANVAS_RES / (UNITS_VISIBLE * 2);
 
+// Labels scale with the canvas, so this is the size in canvas pixels that shows as 16px on screen
+const labelSize = (displaySize: number): number => (16 * CANVAS_RES) / Math.max(displaySize, 1);
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function TransformVisualizer() {
   const [code, setCode] = useState<string>(INITIAL_CODE);
@@ -500,8 +504,8 @@ export default function TransformVisualizer() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    renderShapes(ctx, shapesRef.current, CANVAS_RES, CANVAS_RES, pan.x, pan.y);
-  }, []);
+    renderShapes(ctx, shapesRef.current, CANVAS_RES, CANVAS_RES, pan.x, pan.y, labelSize(canvasDisplaySize));
+  }, [canvasDisplaySize]);
 
   const run = useCallback((src: string, pan: { x: number; y: number }): void => {
     try {
@@ -511,13 +515,13 @@ export default function TransformVisualizer() {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      renderShapes(ctx, shapes, CANVAS_RES, CANVAS_RES, pan.x, pan.y);
+      renderShapes(ctx, shapes, CANVAS_RES, CANVAS_RES, pan.x, pan.y, labelSize(canvasDisplaySize));
       setShapeCount(shapes.length);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
     }
-  }, []);
+  }, [canvasDisplaySize]);
 
   useEffect(() => { run(code, panOffset); }, [code, run, canvasDisplaySize]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { redraw(panOffset); }, [panOffset, redraw, canvasDisplaySize])
@@ -620,8 +624,8 @@ export default function TransformVisualizer() {
                 href="/projects"
                 className="back-button"
                 style={{
-                  fontSize: 12,
-                  letterSpacing: 1,
+                  fontSize: "1rem",
+                  whiteSpace: "nowrap",
                   padding: "4px 8px",
                   margin: "-5px",
                   border: "1px solid #1e2a3a",
@@ -631,11 +635,10 @@ export default function TransformVisualizer() {
                   gap: 6,
                 }}
               >
-                <span style={{ fontSize: 12 }}>←</span>
+                <span style={{ fontSize: "1rem" }}>←</span>
                 <span>Back to projects</span>
               </Link>
-              <span style={{ fontSize: 12, color: "#4b6280", letterSpacing: 1, marginLeft: 8 }}>VIEWPORT</span>
-              <span style={{ marginLeft: "auto", fontSize: 11, color: error ? "#f87171" : "#34d399" }}>
+              <span style={{ marginLeft: "auto", fontSize: "1rem", whiteSpace: "nowrap", color: error ? "#f87171" : "#34d399" }}>
                 {error ? "● ERR" : `● OK  ${shapeCount} shape${shapeCount !== 1 ? "s" : ""}`}
               </span>
             </div>
@@ -679,11 +682,11 @@ export default function TransformVisualizer() {
                   }}>
                     <div style={{ fontSize: 24, color: "#f87171" }}>⚠</div>
                     <div style={{
-                      fontSize: 12, color: "#f87171", fontWeight: "bold",
+                      fontSize: "1rem", color: "#f87171", fontWeight: "bold",
                       letterSpacing: 2, textTransform: "uppercase",
                     }}>Runtime Error</div>
                     <div style={{
-                      fontSize: 11, color: "#fca5a5",
+                      fontSize: "1rem", color: "#fca5a5",
                       background: "#1a0808", border: "1px solid #7f1d1d",
                       borderRadius: 6, padding: "10px 16px",
                       maxWidth: 300, textAlign: "center", lineHeight: 1.7,
@@ -700,7 +703,7 @@ export default function TransformVisualizer() {
             <div style={{
               padding: "6px 18px", background: "#0a0f16",
               borderBottom: "1px solid #1e2a3a",
-              fontSize: 10, color: "#3d5268", lineHeight: 1.8,
+              fontSize: "1rem", color: "#3d5268", lineHeight: 1.8,
               display: "none",
             }} />
 
@@ -716,8 +719,8 @@ export default function TransformVisualizer() {
               }}>
                 {code.split("\n").map((_: string, i: number) => (
                   <div key={i} style={{
-                    fontSize: 12, lineHeight: "20px", color: "#2d4a60",
-                    minHeight: 20, userSelect: "none",
+                    fontSize: "1rem", lineHeight: "1.5rem", color: "#2d4a60",
+                    minHeight: "1.5rem", userSelect: "none",
                   }}>{i + 1}</div>
                 ))}
               </div>
@@ -729,7 +732,7 @@ export default function TransformVisualizer() {
                 style={{
                   position: "absolute", left: 40, right: 0, top: 0, bottom: 0,
                   padding: "12px 16px",
-                  fontSize: 12, lineHeight: "20px",
+                  fontSize: "1rem", lineHeight: "1.5rem",
                   whiteSpace: "pre", overflowX: "auto", overflowY: "auto",
                   pointerEvents: "none", zIndex: 1,
                   color: "#e2e8f0",
@@ -748,7 +751,7 @@ export default function TransformVisualizer() {
                 style={{
                   position: "absolute", left: 40, right: 0, top: 0, bottom: 0,
                   padding: "12px 16px",
-                  fontSize: 12, lineHeight: "20px",
+                  fontSize: "1rem", lineHeight: "1.5rem",
                   background: "transparent", color: "transparent",
                   caretColor: "#60a5fa",
                   border: "none", outline: "none", resize: "none",
@@ -775,8 +778,8 @@ export default function TransformVisualizer() {
                 href="/projects"
                 className="back-button"
                 style={{
-                  fontSize: 12,
-                  letterSpacing: 1,
+                  fontSize: "1rem",
+                  whiteSpace: "nowrap",
                   padding: "4px 8px",
                   margin: "-5px",
                   border: "1px solid #1e2a3a",
@@ -786,10 +789,10 @@ export default function TransformVisualizer() {
                   gap: 6,
                 }}
               >
-                <span style={{ fontSize: 12 }}>←</span>
+                <span style={{ fontSize: "1rem" }}>←</span>
                 <span>Back to projects</span>
               </Link>
-              <div style={{ marginLeft: "auto", display: "flex", gap: 8, fontSize: 11, color: "#4b6280" }}>
+              <div style={{ marginLeft: "auto", display: "flex", gap: 8, fontSize: "1rem", color: "#4b6280" }}>
                 <span style={{ color: error ? "#f87171" : "#34d399" }}>
                   {error ? "● ERR" : `● OK  ${shapeCount} shape${shapeCount !== 1 ? "s" : ""}`}
                 </span>
@@ -800,8 +803,8 @@ export default function TransformVisualizer() {
             <div style={{
               padding: "8px 18px", background: "#0a0f16",
               borderBottom: "1px solid #1e2a3a",
-              fontSize: 10, color: "#3d5268", lineHeight: 1.8,
-              display: "flex", gap: 16, flexWrap: "wrap",
+              fontSize: "1rem", color: "#3d5268", lineHeight: 1.8,
+              display: "flex", gap: "0 16px", flexWrap: "wrap",
             }}>
               {(["push", "pop", "translate(x,y)", "scale(x,y)", "rotate(rad)", "drawSquare()", "drawUnitSquare()", "for i in range(n)", "end", "pi", "sin(x)", "cos(x)"] as const).map((k) => (
                 <code
@@ -829,8 +832,8 @@ export default function TransformVisualizer() {
               }}>
                 {code.split("\n").map((_: string, i: number) => (
                   <div key={i} style={{
-                    fontSize: 12, lineHeight: "20px", color: "#2d4a60",
-                    minHeight: 20, userSelect: "none",
+                    fontSize: "1rem", lineHeight: "1.5rem", color: "#2d4a60",
+                    minHeight: "1.5rem", userSelect: "none",
                   }}>{i + 1}</div>
                 ))}
               </div>
@@ -842,7 +845,7 @@ export default function TransformVisualizer() {
                 style={{
                   position: "absolute", left: 40, right: 0, top: 0, bottom: 0,
                   padding: "12px 16px",
-                  fontSize: 12, lineHeight: "20px",
+                  fontSize: "1rem", lineHeight: "1.5rem",
                   whiteSpace: "pre", overflowX: "auto", overflowY: "auto",
                   pointerEvents: "none", zIndex: 1,
                   color: "#e2e8f0",
@@ -861,7 +864,7 @@ export default function TransformVisualizer() {
                 style={{
                   position: "absolute", left: 40, right: 0, top: 0, bottom: 0,
                   padding: "12px 16px",
-                  fontSize: 12, lineHeight: "20px",
+                  fontSize: "1rem", lineHeight: "1.5rem",
                   background: "transparent", color: "transparent",
                   caretColor: "#60a5fa",
                   border: "none", outline: "none", resize: "none",
@@ -905,8 +908,8 @@ export default function TransformVisualizer() {
               borderBottom: "1px solid #1e2a3a",
               display: "flex", alignItems: "center", gap: 10,
             }}>
-              <span style={{ fontSize: 12, color: "#4b6280", letterSpacing: 1 }}>VIEWPORT</span>
-              <span style={{ marginLeft: "auto", fontSize: 11, color: "#4b6280" }}>
+              <span style={{ fontSize: "1rem", color: "#4b6280", letterSpacing: 1 }}>VIEWPORT</span>
+              <span style={{ marginLeft: "auto", fontSize: "1rem", color: "#4b6280" }}>
                 {CANVAS_RES}×{CANVAS_RES}px · MV stack · 2D canvas
               </span>
             </div>
@@ -952,16 +955,16 @@ export default function TransformVisualizer() {
                   }}>
                     <div style={{ fontSize: 28, color: "#f87171", marginBottom: 4 }}>⚠</div>
                     <div style={{
-                      fontSize: 13, color: "#f87171", fontWeight: "bold",
+                      fontSize: "1rem", color: "#f87171", fontWeight: "bold",
                       letterSpacing: 2, textTransform: "uppercase", marginBottom: 8,
                     }}>Runtime Error</div>
                     <div style={{
-                      fontSize: 12, color: "#fca5a5",
+                      fontSize: "1rem", color: "#fca5a5",
                       background: "#1a0808", border: "1px solid #7f1d1d",
                       borderRadius: 6, padding: "12px 20px",
                       maxWidth: 360, textAlign: "center", lineHeight: 1.7,
                     }}>{error}</div>
-                    <div style={{ fontSize: 11, color: "#4b6280", marginTop: 8 }}>
+                    <div style={{ fontSize: "1rem", color: "#4b6280", marginTop: 8 }}>
                       Fix the code on the left to resume rendering
                     </div>
                   </div>
@@ -974,8 +977,7 @@ export default function TransformVisualizer() {
       </div>
       <style>{`
         .back-button {
-          font-size: 12px;
-          letter-spacing: 1px;
+          font-size: 1rem;
           padding: 4px 8px;
           margin: -5px;
           border: 1px solid #1e2a3a;

@@ -18,7 +18,7 @@ export default function AuthButton() {
 
   if (loading) {
     return (
-      <div className="px-4 py-2 text-sm text-gray-400">
+      <div className="px-1.5 sm:px-4 py-2 text-sm text-gray-400">
         Loading...
       </div>
     );
@@ -41,15 +41,15 @@ export default function AuthButton() {
         </div> */}
         <button
           onClick={signOut}
-          className="px-4 py-2 text-sm font-medium text-white"
+          className="px-1.5 sm:px-4 py-2 text-sm font-medium text-white"
         >
           {/* Exit / logout icon */}
           <svg
-            className="w-4 h-4"
+            className="w-5 h-5 md:w-6 md:h-6"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -66,7 +66,7 @@ export default function AuthButton() {
     <button
       onClick={handleSignIn}
       disabled={isSigningIn}
-      className="px-4 py-2 text-sm font-medium text-white"
+      className="px-1.5 sm:px-4 py-2 text-sm font-medium text-white"
     >
       {isSigningIn ? (
         <>
@@ -96,11 +96,11 @@ export default function AuthButton() {
         <>
           {/* User / profile icon */}
           <svg
-            className="w-4 h-4"
+            className="w-5 h-5 md:w-6 md:h-6"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >

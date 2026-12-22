@@ -186,7 +186,7 @@ function createGlass(hole: RoundWindow) {
       const float SPLAT_GROWTH = 0.8;
       const float BEAD_BRIGHTNESS = 0.5;
 
-      // Heavy drops slide down in jerks inside narrow columns and leave a thin wet trail
+      // Heavy drops slide down in jerks inside narrow columns
       const float RUN_COLUMN_WIDTH = 0.3;
       // Fraction of columns with a drop running each cycle
       const float RUN_CHANCE = 0.3;
@@ -198,7 +198,6 @@ function createGlass(hole: RoundWindow) {
       const float RUN_RADIUS = 0.06;
       const float RUN_WOBBLE = 0.03;
       const float RUN_WOBBLE_FREQUENCY = 6.0;
-      const float TRAIL_BRIGHTNESS = 0.35;
 
       // Cycle counts wrap at this so the hash input stays small after the page has been open for hours
       const float CYCLE_WRAP = 251.0;
@@ -232,8 +231,8 @@ function createGlass(hole: RoundWindow) {
         return step(length(p - spot), r) * brightness;
       }
 
-      // Coverage of a heavy drop sliding down this point's column and the wet trail behind it
-      float run(vec2 p, float minRadius, float trailHalfWidth) {
+      // Coverage of a heavy drop sliding down this point's column
+      float run(vec2 p, float minRadius) {
         float column = floor(p.x / RUN_COLUMN_WIDTH);
         vec4 timing = hash4(vec2(column, 500.0));
         float period = mix(RUN_MIN_PERIOD, RUN_MAX_PERIOD, timing.x);
@@ -253,24 +252,21 @@ function createGlass(hole: RoundWindow) {
         float x = (column + 0.3 + 0.4 * path.z) * RUN_COLUMN_WIDTH;
         float phase = path.z * 6.2831853;
         float dropX = x + RUN_WOBBLE * sin(y * RUN_WOBBLE_FREQUENCY + phase);
-        float trailX = x + RUN_WOBBLE * sin(p.y * RUN_WOBBLE_FREQUENCY + phase);
         float fade = 1.0 - smoothstep(RUN_TIME, 1.0, t);
 
         // Taller than wide like a drop pulled down by its weight
         float drop = step(length(vec2(p.x - dropX, (p.y - y) * 0.75)), max(RUN_RADIUS, minRadius));
-        float trail = step(abs(p.x - trailX), trailHalfWidth) * step(y, p.y) * step(p.y, startY) * TRAIL_BRIGHTNESS;
-        return max(drop, trail) * fade;
+        return drop * fade;
       }
 
       void main() {
-        // One render pixel measured on the glass so the smallest drop and trail still cover a whole pixel
-        vec2 pixel = fwidth(vLocal);
-        float minRadius = 0.6 * length(pixel);
+        // One render pixel measured on the glass so the smallest drop still covers a whole pixel
+        float minRadius = 0.6 * length(fwidth(vLocal));
         float drops = max(
           impact(vLocal, BIG_CELL, BIG_RADIUS, 0.0, minRadius),
           impact(vLocal, SMALL_CELL, SMALL_RADIUS, 7000.0, minRadius)
         );
-        float coverage = max(drops, run(vLocal, minRadius, 0.5 * pixel.x));
+        float coverage = max(drops, run(vLocal, minRadius));
         if (coverage <= 0.0) discard;
         gl_FragColor = vec4(DROP_COLOR, coverage * DROP_OPACITY);
       }

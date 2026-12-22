@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 1rem is the smallest text on the site, so the two Tailwind sizes below it are raised to match text-base */
+@theme {
+  --text-xs: 1rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+}
+
 html {
   overscroll-behavior: none;
   -webkit-overflow-scrolling: touch;

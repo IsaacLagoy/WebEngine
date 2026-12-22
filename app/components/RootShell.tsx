@@ -38,7 +38,8 @@ export default function RootShell({ children }: { children: ReactNode }) {
       </div>
       <IdleWrapper idleTimeoutSeconds={300}>
         <Header />
-        <div className="relative z-10">{children}</div>
+        {/* A z-index here would isolate the home page and stop its inverted text from blending with the scene */}
+        <div className={pathname === "/" ? "relative" : "relative z-10"}>{children}</div>
       </IdleWrapper>
     </>
   );

@@ -81,8 +81,8 @@ export default function GamesPage() {
 
         {/* Chart */}
         <section className="flex justify-center">
-          <Glass className="p-2 sm:p-4 md:p-6 lg:p-10 max-w-[800px] w-full">
-            <div className="grid grid-cols-6 gap-0.5">
+          <Glass className="p-2 sm:p-4 md:p-6 lg:p-10 max-w-[800px] w-full overflow-x-auto">
+            <div className="grid grid-cols-6 gap-0.5 min-w-[600px] sm:min-w-0">
 
               {/* EONS */}
               <div className="col-span-1 grid grid-rows-23 gap-0.5">

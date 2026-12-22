@@ -24,6 +24,7 @@ import {
 } from "firebase/storage";
 import BaseModal from "@/app/components/modal/BaseModal";
 import Glass from "@/app/components/Glass";
+import InvertedText from "@/app/components/InvertedText";
 import { useAuth } from "@/app/components/auth/AuthContext";
 import { app, db } from "@/lib/firebase/config";
 
@@ -72,7 +73,7 @@ const toYoutubeEmbedUrl = (value: string) => {
   return "";
 };
 
-export default function BlogPage() {
+export default function BlogSection() {
   const { user, loading: authLoading } = useAuth();
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [isLoadingPosts, setIsLoadingPosts] = useState(true);
@@ -276,14 +277,14 @@ export default function BlogPage() {
   };
 
   return (
-    <main className="min-h-screen px-4 md:px-8 pt-20 md:pt-24 pb-8 md:pb-12 text-white">
-      <div className="max-w-7xl mx-auto space-y-12">
-        <section className="text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Blog
-          </h1>
-          <p className="text-white/80 text-sm md:text-base max-w-2xl mx-auto">
-            This is my blog.
+    <section className="px-4 md:px-10 pb-20 text-white">
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-2xl lg:text-4xl font-bold">
+            <InvertedText>Blog</InvertedText>
+          </h2>
+          <p className="mt-2 text-base lg:text-lg">
+            <InvertedText>This is my blog.</InvertedText>
           </p>
           {canCreatePost && (
             <div className="mt-6">
@@ -296,7 +297,7 @@ export default function BlogPage() {
               </button>
             </div>
           )}
-        </section>
+        </div>
 
         {isLoadingPosts ? (
           <p className="text-white/70">Loading posts...</p>
@@ -307,7 +308,7 @@ export default function BlogPage() {
             {posts.map((post) => (
               <article key={post.id} className="border-b border-white/15 pb-8">
                 <Glass className="min-w-0 flex-1 p-5">
-                  <h2 className="text-2xl font-semibold">{post.title}</h2>
+                  <h3 className="text-2xl font-semibold">{post.title}</h3>
                   {post.createdAt && (
                     <p className="mt-1 text-sm text-white/60">
                       {post.createdAt.toDate().toLocaleString()}
@@ -493,6 +494,6 @@ export default function BlogPage() {
           </form>
         </BaseModal>
       )}
-    </main>
+    </section>
   );
 }
