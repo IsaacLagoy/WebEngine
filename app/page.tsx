@@ -104,8 +104,11 @@ useLayoutEffect(() => {
 
       {/* About Section */}
       <section className="px-4 md:px-10 pt-20 pb-14">
-        <h2 className="-ml-[0.04em] text-[min(17vw,34svh)] font-bold leading-none tracking-tight whitespace-nowrap">
-          <InvertedText>Isaac Lagoy</InvertedText>
+        {/* Sized from the section instead of the window so it never runs past the content. Blends here because a container can isolate its children */}
+        <h2 className="@container relative z-10 text-white mix-blend-difference">
+          <span className="block -ml-[0.04em] text-[min(17cqw,34svh)] font-bold leading-none tracking-tight whitespace-nowrap">
+            Isaac Lagoy
+          </span>
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-[auto_1fr] gap-10 md:gap-x-16 mt-6 md:mt-8 items-start">
@@ -140,7 +143,7 @@ useLayoutEffect(() => {
           </div>
 
           {/* Right - Selfie, directly under the name on phones. Stretches over both rows so the skills always pass behind it */}
-          <div className="relative z-10 order-first md:order-none md:col-start-2 md:row-start-1 md:row-span-2 md:self-stretch justify-self-end w-full md:w-[min(100%,56svh)] aspect-square">
+          <div className="relative z-10 order-first md:order-none md:col-start-2 md:row-start-1 md:row-span-2 md:self-stretch w-full aspect-square md:aspect-3/2">
             <Image
               src="/images/isaac/selfie.webp"
               alt="Isaac Lagoy smiling in front of a bridge"
