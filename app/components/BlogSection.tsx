@@ -277,25 +277,21 @@ export default function BlogSection() {
   };
 
   return (
-    <section className="px-4 md:px-10 pb-20 text-white">
+    <div className="min-w-0 text-white">
       <div className="space-y-6">
-        <div>
+        <div className="flex items-center justify-between gap-4">
           <h2 className="text-2xl lg:text-4xl font-bold">
             <InvertedText>Blog</InvertedText>
           </h2>
-          <p className="mt-2 text-base lg:text-lg">
-            <InvertedText>This is my blog.</InvertedText>
-          </p>
+          {/* No taller than the heading, so the posts stay level with the projects column */}
           {canCreatePost && (
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(true)}
-                className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-500"
-              >
-                New Post
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="rounded-lg bg-blue-600 px-4 py-1 font-semibold text-white transition hover:bg-blue-500"
+            >
+              New Post
+            </button>
           )}
         </div>
 
@@ -306,7 +302,7 @@ export default function BlogSection() {
         ) : (
           <div className="space-y-8">
             {posts.map((post) => (
-              <article key={post.id} className="border-b border-white/15 pb-8">
+              <article key={post.id}>
                 <Glass className="min-w-0 flex-1 p-5">
                   <h3 className="text-2xl font-semibold">{post.title}</h3>
                   {post.createdAt && (
@@ -349,15 +345,17 @@ export default function BlogSection() {
         )}
 
         {hasMore && posts.length > 0 && (
-          <div className="mt-8 flex justify-center">
-            <button
-              type="button"
-              onClick={handleLoadMore}
-              disabled={isLoadingMore}
-              className="rounded-lg border border-white/25 px-4 py-2 text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isLoadingMore ? "Loading..." : "Load more"}
-            </button>
+          <div className="mt-8">
+            <Glass className="transition-colors hover:bg-white/10">
+              <button
+                type="button"
+                onClick={handleLoadMore}
+                disabled={isLoadingMore}
+                className="w-full px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isLoadingMore ? "Loading..." : "Load More Blog Please"}
+              </button>
+            </Glass>
           </div>
         )}
       </div>
@@ -494,6 +492,6 @@ export default function BlogSection() {
           </form>
         </BaseModal>
       )}
-    </section>
+    </div>
   );
 }

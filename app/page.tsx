@@ -3,6 +3,7 @@
 import BlogSection from "./components/BlogSection";
 import Glass from "./components/Glass";
 import InvertedText from "./components/InvertedText";
+import RecentProjects from "./components/RecentProjects";
 import Link from "next/link";
 import { useEffect, useRef, useLayoutEffect } from "react";
 import Image from "next/image";
@@ -102,28 +103,14 @@ useLayoutEffect(() => {
       </section>
 
       {/* About Section */}
-      <section className="px-4 md:px-10 pt-20">
+      <section className="px-4 md:px-10 pt-20 pb-14">
         <h2 className="-ml-[0.04em] text-[min(17vw,34svh)] font-bold leading-none tracking-tight whitespace-nowrap">
-          <InvertedText className="[--invert-boost:#555] lg:[--invert-boost:#1a1a1a]">
-            Isaac Lagoy
-          </InvertedText>
+          <InvertedText>Isaac Lagoy</InvertedText>
         </h2>
 
-        <div className="grid md:grid-cols-2 gap-10 md:gap-16 mt-6 md:mt-8 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 md:grid-rows-[auto_1fr] gap-10 md:gap-x-16 mt-6 md:mt-8 items-start">
           {/* Left - Intro and Education */}
           <div className="space-y-10">
-            <p className="group text-2xl lg:text-4xl font-medium leading-snug text-balance">
-              <InvertedText>
-                I like game development and machine learning. Check out my{" "}
-                <Link
-                  href="/projects"
-                  className="underline decoration-2 underline-offset-4 group-has-[a:hover]:decoration-4"
-                >
-                  projects
-                </Link>
-                !
-              </InvertedText>
-            </p>
 
             <div className="space-y-4">
               <h2 className="text-2xl lg:text-4xl font-bold leading-snug">
@@ -152,8 +139,8 @@ useLayoutEffect(() => {
             </div>
           </div>
 
-          {/* Right - Selfie, directly under the name on phones */}
-          <div className="relative order-first md:order-none justify-self-end w-full md:w-[min(100%,56svh)] aspect-square">
+          {/* Right - Selfie, directly under the name on phones. Stretches over both rows so the skills always pass behind it */}
+          <div className="relative z-10 order-first md:order-none md:col-start-2 md:row-start-1 md:row-span-2 md:self-stretch justify-self-end w-full md:w-[min(100%,56svh)] aspect-square">
             <Image
               src="/images/isaac/selfie.webp"
               alt="Isaac Lagoy smiling in front of a bridge"
@@ -162,38 +149,41 @@ useLayoutEffect(() => {
               sizes="(max-width: 768px) 100vw, 50vw"
             />
           </div>
-        </div>
 
-        <h2 className="mt-20 text-2xl lg:text-4xl font-bold">
-          <InvertedText>Skills</InvertedText>
-        </h2>
-      </section>
-
-      {/* Skills Carousel - Full Width */}
-      <section className="w-full overflow-hidden py-6 pb-20">
-        <div className="overflow-hidden">
-          <div
-            ref={scrollContainerRef}
-            className="flex gap-8 will-change-transform"
-          >
-            {[...skills, ...skills].map((skill, index) => (
+          {/* Skills - Full width carousel */}
+          <div className="min-w-0 -mx-4 md:-mx-10 md:col-span-2 md:col-start-1 md:row-start-2">
+            <h2 className="px-4 md:px-10 text-2xl lg:text-4xl font-bold">
+              <InvertedText>Skills</InvertedText>
+            </h2>
+            <div className="overflow-hidden py-6">
               <div
-                key={`skill-${index}`}
-                className="shrink-0 w-20 h-20 md:w-24 md:h-24 flex items-center justify-center"
+                ref={scrollContainerRef}
+                className="flex gap-8 will-change-transform"
               >
-                <img
-                  src={`/graphics/skills/${skill}_logo.svg`}
-                  alt={skill}
-                  className="w-full h-full object-contain"
-                  draggable={false}
-                />
+                {[...skills, ...skills].map((skill, index) => (
+                  <div
+                    key={`skill-${index}`}
+                    className="shrink-0 w-20 h-20 md:w-24 md:h-24 flex items-center justify-center"
+                  >
+                    <img
+                      src={`/graphics/skills/${skill}_logo.svg`}
+                      alt={skill}
+                      className="w-full h-full object-contain"
+                      draggable={false}
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <BlogSection />
+      {/* Recent Projects and Blog */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-14 md:gap-16 px-4 md:px-10 pb-20 items-start">
+        <RecentProjects />
+        <BlogSection />
+      </section>
     </div>
   ); 
 }

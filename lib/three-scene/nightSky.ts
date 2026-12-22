@@ -26,7 +26,8 @@ export function createNightSky(moonDirection: THREE.Vector3, brightness: number)
       const vec3 ZENITH_COLOR = vec3(0.01, 0.02, 0.08);
       const vec3 HORIZON_COLOR = vec3(0.05, 0.05, 0.10);
       const vec3 STAR_COLOR = vec3(0.5, 0.5, 0.6);
-      const vec3 MOON_COLOR = vec3(0.24, 0.24, 0.27);
+      // Bright enough that inverted text over it turns dark
+      const vec3 MOON_COLOR = vec3(0.33, 0.48, 0.92);
 
       void main() {
         vec3 dir = normalize(vDirection);

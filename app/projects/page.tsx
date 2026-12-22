@@ -1,6 +1,7 @@
 "use client";
 
 import Glass from "../components/Glass";
+import InvertedText from "../components/InvertedText";
 import Link from "next/link";
 import Image from "next/image";
 import { useMemo, useState } from "react";
@@ -231,16 +232,13 @@ export default function ProjectsPage() {
   }, [availableTypes]);
 
   return (
-    <div className="min-h-screen px-4 md:px-8 pt-20 md:pt-24 pb-8 md:pb-12">
+    <div className="min-h-screen px-4 md:px-8 pt-44 md:pt-48 pb-8 md:pb-12">
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Hero Section */}
         <section className="text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Projects
+          <h1 className="text-5xl md:text-6xl font-bold">
+            <InvertedText>Projects</InvertedText>
           </h1>
-          <p className="text-white/80 text-sm md:text-base max-w-2xl mx-auto">
-            A collection of games, engines, and programming projects
-          </p>
         </section>
 
         {/* Filter Controls */}
@@ -253,7 +251,7 @@ export default function ProjectsPage() {
                 className={`px-4 py-1.5 rounded-full text-sm transition-colors border ${
                   filter === "all"
                     ? "bg-white/20 border-white/40 text-white"
-                    : "bg-white/5 border-white/20 text-white/80 hover:bg-white/10"
+                    : "bg-white/5 border-white/20 text-white/95 hover:bg-white/10"
                 }`}
               >
                 All ({visibleProjects.length})
@@ -266,7 +264,7 @@ export default function ProjectsPage() {
                   className={`px-4 py-1.5 rounded-full text-sm transition-colors border ${
                     filter === type
                       ? "bg-white/20 border-white/40 text-white"
-                      : "bg-white/5 border-white/20 text-white/80 hover:bg-white/10"
+                      : "bg-white/5 border-white/20 text-white/95 hover:bg-white/10"
                   }`}
                 >
                   {type.charAt(0).toUpperCase() + type.slice(1)} ({typeCounts.get(type) ?? 0})
@@ -295,10 +293,10 @@ export default function ProjectsPage() {
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
                   </div>
-                  <h2 className="text-lg md:text-xl font-bold text-white mb-2 group-hover:text-white transition-colors">
+                  <h2 className="text-xl md:text-2xl font-bold text-white mb-2 group-hover:text-white transition-colors">
                     {project.title}
                   </h2>
-                  <p className="text-white/80 text-xs md:text-sm leading-relaxed grow">
+                  <p className="text-white/95 text-xs md:text-sm leading-relaxed grow">
                     {project.description}
                   </p>
                 </Glass>

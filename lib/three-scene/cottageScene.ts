@@ -53,6 +53,8 @@ const MOUNTAIN_WIDTH = 40;
 const MOUNTAIN_HORIZONTAL_SHIFT = -0.2;
 // Fraction of the image height to slide it up or down from the window center
 const MOUNTAIN_VERTICAL_SHIFT = -0.05;
+// Multiplies the grey picture so its snow turns blue instead of mid grey where inverted text would vanish
+const MOUNTAIN_TINT = new THREE.Color(0.4, 0.7, 2);
 
 const AMBIENT_INTENSITY = 0.3;
 const MOON_COLOR = new THREE.Color(0.4, 0.5, 0.8);
@@ -228,7 +230,12 @@ function createMountain(texture: THREE.Texture, camera: THREE.Camera): THREE.Mes
   texture.colorSpace = THREE.SRGBColorSpace;
   const image = texture.image as { width: number; height: number };
   const height = MOUNTAIN_WIDTH * (image.height / image.width);
-  const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    color: MOUNTAIN_TINT,
+    transparent: true,
+    depthWrite: false,
+  });
   const mountain = new THREE.Mesh(new THREE.PlaneGeometry(MOUNTAIN_WIDTH, height), material);
 
   const toWindow = WINDOW_CENTER.clone().sub(camera.position).normalize();

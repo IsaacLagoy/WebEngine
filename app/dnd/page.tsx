@@ -1,6 +1,7 @@
 "use client";
 
 import Glass from "../components/Glass";
+import InvertedText from "../components/InvertedText";
 import Link from "next/link";
 
 const SECTIONS = [
@@ -70,16 +71,13 @@ const SECTIONS = [
 export default function DndPage() {
   return (
     <div className="min-h-screen px-4 md:px-8 pt-20 md:pt-24 pb-8 md:pb-12">
-      <div className="max-w-4xl mx-auto space-y-10">
+      <div className="max-w-7xl mx-auto space-y-10">
 
         {/* Hero */}
-        <section className="text-center space-y-3">
-          <h1 className="text-5xl md:text-6xl font-bold text-white">
-            D&amp;D
+        <section className="text-center">
+          <h1 className="text-5xl md:text-6xl font-bold">
+            <InvertedText>D&amp;D</InvertedText>
           </h1>
-          <p className="text-white/50 text-sm md:text-base">
-            Homebrew — Powered by Firebase
-          </p>
         </section>
 
         {/* Nav Cards */}
@@ -95,10 +93,10 @@ export default function DndPage() {
                 <Glass className="p-6 h-full hover:bg-white/10 transition-colors cursor-pointer group">
                   <div className="flex flex-col gap-3">
                     <div>
-                      <div className="text-white font-bold text-lg group-hover:text-white/90 transition-colors">
+                      <div className="text-white font-bold text-2xl">
                         {section.label}
                       </div>
-                      <div className="text-white/40 text-sm mt-1 leading-relaxed">
+                      <div className="text-white/95 text-sm mt-1 leading-relaxed">
                         {section.description}
                       </div>
                     </div>

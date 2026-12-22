@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Image from "next/image";
+import { ChevronDown } from "lucide-react";
 import Glass from "../components/Glass";
+import InvertedText from "../components/InvertedText";
 
 interface GameAward {
   name: string;
@@ -15,6 +17,41 @@ interface Classwork {
   subject: string;
   course: number;
   description: string;
+}
+
+function ClassworkCard({ item }: { item: Classwork }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const descriptionId = useId();
+
+  return (
+    <Glass
+      onClick={() => setIsOpen((open) => !open)}
+      className="p-4 md:p-5 cursor-pointer hover:bg-white/15 transition-colors duration-300"
+    >
+      <h3 className="text-white font-bold text-lg md:text-xl leading-tight mb-2">
+        {item.name}
+      </h3>
+      <p className="text-white/80 text-xs font-medium">
+        {item.subject} {item.course}
+      </p>
+      <p id={descriptionId} hidden={!isOpen} className="mt-2 text-white/95 text-xs leading-relaxed">
+        {item.description}
+      </p>
+      {/* No handler of its own: clicks and key presses bubble up to the card */}
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={descriptionId}
+        aria-label={`Description of ${item.name}`}
+        className="mt-2 flex w-full cursor-pointer justify-center text-white/80"
+      >
+        <ChevronDown
+          aria-hidden
+          className={`h-5 w-5 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+    </Glass>
+  );
 }
 
 export default function ExperiencePage() {
@@ -48,26 +85,20 @@ export default function ExperiencePage() {
   const sortedClasswork = [...classwork].sort((a, b) => b.course - a.course);
 
   return (
-    <div className="min-h-screen px-4 md:px-8 pt-20 md:pt-24 pb-8 md:pb-12">
+    <div className="min-h-screen px-4 md:px-8 pt-44 md:pt-48 pb-8 md:pb-12">
       <div className="max-w-7xl mx-auto space-y-16">
         {/* Hero Section */}
         <section className="text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Experience
+          <h1 className="text-5xl md:text-6xl font-bold">
+            <InvertedText>Experience</InvertedText>
           </h1>
-          <p className="text-white/80 text-sm md:text-base max-w-2xl mx-auto">
-            Professional journey, research, and academic achievements
-          </p>
         </section>
 
         {/* Windhover Labs Section */}
         <section>
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
-              Windhover Labs
-            </h2>
-            <p className="text-white/60 text-xs md:text-sm">Summer 2026 Internship</p>
-          </div>
+          <h2 className="text-3xl md:text-4xl font-bold mb-8">
+            <InvertedText>Windhover Labs - Summer 2026 Internship</InvertedText>
+          </h2>
           
           <a href="https://windhoverlabs.com" target="_blank" rel="noopener noreferrer" className="block">
             <Glass className="p-6 md:p-8 hover:bg-white/15 transition-all duration-300">
@@ -81,13 +112,13 @@ export default function ExperiencePage() {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';
                       if (target.parentElement) {
-                        target.parentElement.innerHTML = `<span class="text-white/50 text-2xl font-semibold">TAGD</span>`;
+                        target.parentElement.innerHTML = `<span class="text-white/95 text-2xl font-semibold">TAGD</span>`;
                       }
                     }}
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="text-white/85 text-base md:text-lg leading-relaxed">
+                  <p className="text-white/95 text-base md:text-lg leading-relaxed">
                     I worked at Windhover Labs during Summer 2026 for a software engineering internship. My major projects included a safety-critical multiplicative extended kalman filter and a terrain visualization program called Visage. I also worked on tasks like fixing things in the cFE apps, investigating drone swarm AI behaviors, and computer vision for drones. I had lots of fun working for them and believe they have lots of promise for building a great company.
                   </p>
                 </div>
@@ -136,12 +167,9 @@ export default function ExperiencePage() {
 
         {/* iSTAR Section */}
         <section>
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
-              iSTAR
-            </h2>
-            <p className="text-white/60 text-xs md:text-sm">Research and Development</p>
-          </div>
+          <h2 className="text-3xl md:text-4xl font-bold mb-8">
+            <InvertedText>iSTAR - Research and Development</InvertedText>
+          </h2>
           
           <a href="https://www.istar.dev" target="_blank" rel="noopener noreferrer" className="block">
             <Glass className="p-6 md:p-8 hover:bg-white/15 transition-all duration-300">
@@ -157,23 +185,23 @@ export default function ExperiencePage() {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';
                       if (target.parentElement) {
-                        target.parentElement.innerHTML = `<span class="text-white/50 text-2xl font-semibold">iSTAR</span>`;
+                        target.parentElement.innerHTML = `<span class="text-white/95 text-2xl font-semibold">iSTAR</span>`;
                       }
                     }}
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="text-white/85 text-base md:text-lg leading-relaxed">
+                  <p className="text-white/95 text-base md:text-lg leading-relaxed">
                     I started working with iSTAR, under Dr. Eman Hammad, during the spring 2024 semester doing a combination of IT and web development. I worked on the Cyber Expert Project Team where we designed a website to host virtual labs for students and monitor their engagement. I'm currently researching the viability of implementing trust based network architecture with DAG based blockchains in a project called Trust DAG.
                   </p>
                 </div>
               </div>
               <div className="bg-white/10 rounded-lg p-5 md:p-6">
-                <h4 className="text-white font-semibold mb-3 text-base md:text-lg">Publications</h4>
-                <p className="text-white/80 text-sm md:text-base mb-3">
+                <h4 className="text-white font-semibold mb-3 text-lg md:text-xl">Publications</h4>
+                <p className="text-white/95 text-sm md:text-base mb-3">
                   <span className="font-medium">Second Author, TPEC (Texas Power and Energy Conference) 2026:</span> "Evaluating Interpretable Kolmogorov–Arnold Network Controllers for Smart Grid Resilience"
                 </p>
-                <p className="text-white/80 text-sm md:text-base">
+                <p className="text-white/95 text-sm md:text-base">
                   <span className="font-medium">Second Author, SmartGridComm 2026:</span> "Causal-Structural Dynamic Graph Learning for Online Transient Stability Trajectory Prediction in Power Systems"
                 </p>
               </div>
@@ -183,12 +211,9 @@ export default function ExperiencePage() {
 
         {/* TAGD Section */}
         <section>
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
-              Texas Aggie Game Developers
-            </h2>
-            <p className="text-white/60 text-xs md:text-sm">President</p>
-          </div>
+          <h2 className="text-3xl md:text-4xl font-bold mb-8">
+            <InvertedText>Texas Aggie Game Developers - President</InvertedText>
+          </h2>
           
           <a href="https://tagd.club" target="_blank" rel="noopener noreferrer" className="block">
             <Glass className="p-6 md:p-8 hover:bg-white/15 transition-all duration-300">
@@ -204,13 +229,13 @@ export default function ExperiencePage() {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';
                       if (target.parentElement) {
-                        target.parentElement.innerHTML = `<span class="text-white/50 text-2xl font-semibold">TAGD</span>`;
+                        target.parentElement.innerHTML = `<span class="text-white/95 text-2xl font-semibold">TAGD</span>`;
                       }
                     }}
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="text-white/85 text-base md:text-lg leading-relaxed">
+                  <p className="text-white/95 text-base md:text-lg leading-relaxed">
                     I am the president of the Texas Aggie Game Developers club at Texas A&M University. We host game jams, workshops, and industry speaker nights for students interested in game development. I present during club meetings, help with outreach to get new members, and coordinate with other officers to plan events.
                   </p>
                 </div>
@@ -259,12 +284,9 @@ export default function ExperiencePage() {
 
         {/* Structurology Section */}
         <section>
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
-              Structurology
-            </h2>
-            <p className="text-white/60 text-xs md:text-sm">Summer 2024 Internship</p>
-          </div>
+          <h2 className="text-3xl md:text-4xl font-bold mb-8">
+            <InvertedText>Structurology - Summer 2024 Internship</InvertedText>
+          </h2>
           
           <a href="https://www.structurology.com" target="_blank" rel="noopener noreferrer" className="block">
             <Glass className="p-6 md:p-8 hover:bg-white/15 transition-all duration-300">
@@ -280,13 +302,13 @@ export default function ExperiencePage() {
                       const target = e.target as HTMLImageElement;
                       target.style.display = 'none';
                       if (target.parentElement) {
-                        target.parentElement.innerHTML = `<span class="text-white/50 text-2xl font-semibold">Structurology</span>`;
+                        target.parentElement.innerHTML = `<span class="text-white/95 text-2xl font-semibold">Structurology</span>`;
                       }
                     }}
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="text-white/85 text-base md:text-lg leading-relaxed">
+                  <p className="text-white/95 text-base md:text-lg leading-relaxed">
                     I worked at Structurology during Summer 2024. I primarily made Microsoft Flows to automate processes for the engineers working at Structurology but I also worked on some tools to make accessing online data faster.
                   </p>
                 </div>
@@ -298,12 +320,9 @@ export default function ExperiencePage() {
         {/* Game Awards Section */}
         {gameAwards.length > 0 && (
           <section>
-            <div className="mb-8">
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
-                Game Awards
-              </h2>
-              <p className="text-white/60 text-xs md:text-sm">Recognition for game development achievements</p>
-            </div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-8">
+              <InvertedText>Game Awards</InvertedText>
+            </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               {gameAwards.map((award, index) => {
@@ -328,14 +347,14 @@ export default function ExperiencePage() {
                             const target = e.target as HTMLImageElement;
                             target.style.display = 'none';
                             if (target.parentElement) {
-                              target.parentElement.innerHTML = `<div class="w-full h-full flex items-center justify-center text-white/50 text-xs">${award.name}</div>`;
+                              target.parentElement.innerHTML = `<div class="w-full h-full flex items-center justify-center text-white/95 text-xs">${award.name}</div>`;
                             }
                           }}
                         />
                         <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                       </div>
                       <div className="p-4 md:p-5 flex-1 flex flex-col">
-                        <h3 className="text-white font-semibold text-sm md:text-base group-hover:text-white transition-colors">
+                        <h3 className="text-white font-semibold text-lg md:text-xl group-hover:text-white transition-colors">
                           {award.name}
                         </h3>
                       </div>
@@ -350,36 +369,15 @@ export default function ExperiencePage() {
         {/* Notable Classwork Section */}
         {sortedClasswork.length > 0 && (
           <section>
-            <div className="mb-8">
-              <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
-                Notable Classwork - 4.0 GPA
-              </h2>
-              <p className="text-white/60 text-xs md:text-sm">Selected courses and academic achievements</p>
-            </div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-8">
+              <InvertedText>Notable Classwork - 4.0 GPA</InvertedText>
+            </h2>
             
-            <div className="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-4 md:gap-6">
-              {sortedClasswork.map((item, index) => {
-                const heightVariation = index % 3 === 0 ? "md:min-h-[180px]" : index % 3 === 1 ? "md:min-h-[160px]" : "md:min-h-[200px]";
-                
-                return (
-                  <Glass 
-                    key={index} 
-                    className={`p-4 md:p-5 mb-4 md:mb-6 break-inside-avoid ${heightVariation} flex flex-col`}
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <h3 className="text-white font-bold text-base md:text-lg leading-tight pr-2">
-                        {item.name}
-                      </h3>
-                    </div>
-                    <p className="text-white/60 mb-2 text-xs font-medium">
-                      {item.subject} {item.course}
-                    </p>
-                    <p className="text-white/80 text-xs leading-relaxed flex-1">
-                      {item.description}
-                    </p>
-                  </Glass>
-                );
-              })}
+            {/* A grid rather than columns, so opening a card doesn't move others between columns */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 items-start gap-4 md:gap-6">
+              {sortedClasswork.map((item) => (
+                <ClassworkCard key={`${item.subject}-${item.course}`} item={item} />
+              ))}
             </div>
           </section>
         )}
