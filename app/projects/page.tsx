@@ -14,9 +14,20 @@ interface Project {
   href: string;
   types?: string[];
   hidden?: boolean;
+  // A plain HTML page in public, outside of Next's router
+  isStatic?: boolean;
 }
 
 const projects: Project[] = [
+  {
+    id: "the-long-watch",
+    title: "The Long Watch",
+    description: "You are the lighthouse. Bring the ships home. (Mouse and keyboard)",
+    image: "/images/projects/the_long_watch.jpg",
+    href: "/games/the-long-watch/index.html",
+    types: ["game", "web"],
+    isStatic: true,
+  },
   {
     id: "lucid-ludus",
     title: "Lucid Ludus",
@@ -277,31 +288,34 @@ export default function ProjectsPage() {
         {/* Projects Grid */}
         <section>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            {filteredProjects.map((project) => (
-              <Link
-                key={project.id}
-                href={project.href}
-                className="group block h-full"
-              >
-                <Glass className="p-4 md:p-5 h-full flex flex-col transition-all duration-300 hover:scale-105 hover:bg-white/5 cursor-pointer">
-                  <div className="relative w-full aspect-square mb-3 rounded-lg overflow-hidden bg-white/5">
-                    <Image
-                      src={project.image}
-                      alt={project.title}
-                      fill
-                      className="object-cover group-hover:scale-110 transition-transform duration-300"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    />
-                  </div>
-                  <h2 className="text-xl md:text-2xl font-bold text-white mb-2 group-hover:text-white transition-colors">
-                    {project.title}
-                  </h2>
-                  <p className="text-white/95 text-xs md:text-sm leading-relaxed grow">
-                    {project.description}
-                  </p>
-                </Glass>
-              </Link>
-            ))}
+            {filteredProjects.map((project) => {
+              const TileLink = project.isStatic ? "a" : Link;
+              return (
+                <TileLink
+                  key={project.id}
+                  href={project.href}
+                  className="group block h-full"
+                >
+                  <Glass className="p-4 md:p-5 h-full flex flex-col transition-all duration-300 hover:scale-105 hover:bg-white/5 cursor-pointer">
+                    <div className="relative w-full aspect-square mb-3 rounded-lg overflow-hidden bg-white/5">
+                      <Image
+                        src={project.image}
+                        alt={project.title}
+                        fill
+                        className="object-cover group-hover:scale-110 transition-transform duration-300"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                    </div>
+                    <h2 className="text-xl md:text-2xl font-bold text-white mb-2 group-hover:text-white transition-colors">
+                      {project.title}
+                    </h2>
+                    <p className="text-white/95 text-xs md:text-sm leading-relaxed grow">
+                      {project.description}
+                    </p>
+                  </Glass>
+                </TileLink>
+              );
+            })}
           </div>
         </section>
       </div>
